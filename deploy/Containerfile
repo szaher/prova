@@ -1,0 +1,33 @@
+# Stage 1: Build Go binary
+FROM golang:1.24-alpine AS backend-builder
+RUN apk add --no-cache git
+ENV GOTOOLCHAIN=auto
+WORKDIR /app
+COPY backend/go.mod backend/go.sum ./
+RUN go mod download
+COPY backend/ .
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /server ./cmd/server/
+
+# Stage 2: Build frontend static assets
+FROM node:20-alpine AS frontend-builder
+WORKDIR /app
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ .
+RUN npm run build
+
+# Stage 3: Final minimal image
+FROM alpine:3.19
+RUN apk add --no-cache ca-certificates tzdata
+WORKDIR /app
+
+COPY --from=backend-builder /server /app/server
+COPY --from=backend-builder /app/internal/store/migrations /app/migrations
+COPY --from=frontend-builder /app/dist /app/static
+
+ENV PORT=8080
+ENV STATIC_DIR=/app/static
+EXPOSE 8080
+
+ENTRYPOINT ["/app/server"]
+CMD ["serve"]

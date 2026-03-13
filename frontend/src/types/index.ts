@@ -1,0 +1,305 @@
+// Enums
+export type ExperimentStatus = 'proposed' | 'active' | 'paused' | 'under_review' | 'closed';
+export type ReviewState = 'draft' | 'ready_for_review' | 'reviewed';
+export type ArtifactType = 'document' | 'demo' | 'repository' | 'dashboard' | 'report';
+export type DecisionType = 'stop' | 'continue' | 'standardize' | 'productize';
+export type ScoreDimension = 'impact' | 'feasibility' | 'evidence_strength' | 'strategic_alignment' | 'cost_efficiency';
+export type WebhookSourceType = 'github' | 'jira';
+export type HistoryEntryType = 'status_change' | 'owner_change' | 'decision' | 'metric_update' | 'spend_added' | 'artifact_added' | 'webhook_update' | 'reopen';
+export type UserRole = 'admin' | 'editor' | 'viewer';
+
+// Domain entities
+export interface Experiment {
+  id: string;
+  title: string;
+  problem_statement: string;
+  team: string;
+  owner_id: string;
+  owner_name: string;
+  status: ExperimentStatus;
+  review_state: ReviewState;
+  intended_review_date?: string;
+  created_at: string;
+  updated_at: string;
+  closed_at?: string;
+}
+
+export interface Hypothesis {
+  id: string;
+  experiment_id: string;
+  statement: string;
+  success_criteria: string;
+  failure_criteria: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Metric {
+  id: string;
+  experiment_id: string;
+  name: string;
+  unit: string;
+  baseline_value?: number;
+  target_value?: number;
+  current_value?: number;
+  measurement_description?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SpendRecord {
+  id: string;
+  experiment_id: string;
+  amount: number;
+  currency: string;
+  description?: string;
+  recorded_date: string;
+  recorded_by: string;
+  created_at: string;
+}
+
+export interface Artifact {
+  id: string;
+  experiment_id: string;
+  title: string;
+  artifact_type: ArtifactType;
+  url: string;
+  added_by: string;
+  created_at: string;
+}
+
+export interface Decision {
+  id: string;
+  experiment_id: string;
+  decision_type: DecisionType;
+  rationale: string;
+  reviewer_id: string;
+  reviewer_name: string;
+  created_at: string;
+}
+
+export interface Score {
+  id: string;
+  experiment_id: string;
+  impact: number;
+  feasibility: number;
+  evidence_strength: number;
+  strategic_alignment: number;
+  cost_efficiency: number;
+  composite_score: number;
+  scored_by: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ScoreWeight {
+  id: string;
+  dimension: ScoreDimension;
+  weight: number;
+  updated_by: string;
+  updated_at: string;
+}
+
+export interface WebhookMapping {
+  id: string;
+  experiment_id: string;
+  source_type: WebhookSourceType;
+  source_identifier: string;
+  field_mappings: Record<string, string>;
+  secret_ref: string;
+  created_by: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface HistoryEntry {
+  id: string;
+  experiment_id: string;
+  entry_type: HistoryEntryType;
+  previous_value?: string;
+  new_value: string;
+  changed_by: string;
+  rationale?: string;
+  created_at: string;
+}
+
+export interface AuthUser {
+  subject_id: string;
+  display_name: string;
+  role: UserRole;
+}
+
+// API request/response types
+export interface CreateExperimentRequest {
+  title: string;
+  problem_statement: string;
+  team: string;
+  hypothesis: {
+    statement: string;
+    success_criteria: string;
+    failure_criteria: string;
+  };
+  intended_review_date?: string;
+}
+
+export interface UpdateExperimentRequest {
+  title?: string;
+  problem_statement?: string;
+  team?: string;
+  owner_id?: string;
+  status?: ExperimentStatus;
+  review_state?: ReviewState;
+  intended_review_date?: string;
+  reopen_rationale?: string;
+}
+
+export interface ExperimentListParams {
+  team?: string;
+  owner_id?: string;
+  status?: ExperimentStatus;
+  review_state?: ReviewState;
+  sort?: string;
+  order?: 'asc' | 'desc';
+  page?: number;
+  per_page?: number;
+}
+
+export interface EvidenceCompleteness {
+  has_hypothesis: boolean;
+  has_baseline_metric: boolean;
+  has_target_metric: boolean;
+  has_current_metric: boolean;
+  has_artifacts: boolean;
+  has_decision: boolean;
+}
+
+export interface ExperimentListItem extends Experiment {
+  composite_score?: number;
+  total_spend: number;
+  evidence_completeness: EvidenceCompleteness;
+  latest_decision?: DecisionType;
+  is_stale: boolean;
+  is_incomplete: boolean;
+}
+
+export interface ExperimentListResponse {
+  experiments: ExperimentListItem[];
+  total: number;
+  page: number;
+  per_page: number;
+}
+
+export interface ExperimentDetail extends Experiment {
+  hypothesis?: Hypothesis;
+  metrics: Metric[];
+  spend_records: SpendRecord[];
+  artifacts: Artifact[];
+  decisions: Decision[];
+  score?: Score;
+  history: HistoryEntry[];
+}
+
+export interface DuplicateCheckResponse {
+  similar_experiments: Array<{
+    id: string;
+    title: string;
+    similarity_score: number;
+  }>;
+}
+
+export interface PortfolioKPIs {
+  total_experiments: number;
+  active_experiments: number;
+  experiments_missing_baseline: number;
+  experiments_missing_owner: number;
+  total_recorded_spend: number;
+  spend_currency: string;
+  decision_breakdown: Record<string, number>;
+  median_cycle_time_days: number | null;
+  stale_experiments: number;
+  incomplete_experiments: number;
+}
+
+export interface PortfolioExperimentItem {
+  id: string;
+  title: string;
+  owner_name: string;
+  team: string;
+  status: ExperimentStatus;
+  composite_score?: number | null;
+  total_spend: number;
+  latest_decision?: string | null;
+  is_stale: boolean;
+  is_incomplete: boolean;
+  flags: string[];
+}
+
+export interface PortfolioSummary {
+  generated_at: string;
+  kpis: PortfolioKPIs;
+  experiments: PortfolioExperimentItem[];
+}
+
+// Sub-resource request types
+export interface CreateMetricRequest {
+  name: string;
+  unit: string;
+  baseline_value?: number;
+  target_value?: number;
+  current_value?: number;
+  measurement_description?: string;
+}
+
+export interface UpdateMetricRequest {
+  name?: string;
+  unit?: string;
+  baseline_value?: number;
+  target_value?: number;
+  current_value?: number;
+  measurement_description?: string;
+}
+
+export interface CreateSpendRequest {
+  amount: number;
+  currency: string;
+  description?: string;
+  recorded_date: string;
+}
+
+export interface CreateArtifactRequest {
+  title: string;
+  artifact_type: ArtifactType;
+  url: string;
+}
+
+export interface CreateDecisionRequest {
+  decision_type: DecisionType;
+  rationale: string;
+}
+
+export interface UpsertScoreRequest {
+  impact: number;
+  feasibility: number;
+  evidence_strength: number;
+  strategic_alignment: number;
+  cost_efficiency: number;
+}
+
+export interface CreateWebhookMappingRequest {
+  source_type: WebhookSourceType;
+  source_identifier: string;
+  field_mappings: Record<string, string>;
+  secret_ref: string;
+}
+
+export interface UpdateUserRoleRequest {
+  role: UserRole;
+}
+
+export interface UpdateScoreWeightsRequest {
+  weights: Array<{
+    dimension: ScoreDimension;
+    weight: number;
+  }>;
+}

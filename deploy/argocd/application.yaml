@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aiexphub-dev
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/szaher/designs
+    targetRevision: HEAD
+    path: aiexphub/deploy/kustomize/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: aiexphub-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
