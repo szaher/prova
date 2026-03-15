@@ -101,6 +101,11 @@ func runServer() {
 	roiStore := postgres.NewROIStore(pool)
 	competitiveStore := postgres.NewCompetitiveStore(pool)
 	riskStore := postgres.NewRiskStore(pool)
+	ideaStore := postgres.NewIdeaStore(pool)
+	ideaVoteStore := postgres.NewIdeaVoteStore(pool)
+	ideaCategoryStore := postgres.NewIdeaCategoryStore(pool)
+	ideaTransitionStore := postgres.NewIdeaStageTransitionStore(pool)
+	ideaCommentStore := postgres.NewIdeaCommentStore(pool)
 
 	// Services
 	historySvc := service.NewHistoryService(historyStore)
@@ -116,6 +121,7 @@ func runServer() {
 	commentSvc := service.NewCommentService(commentStore, historyStore)
 	mvpSvc := service.NewMVPService(mvpStore, historyStore)
 	businessSvc := service.NewBusinessService(marketStore, gtmStore, roiStore, competitiveStore, riskStore)
+	ideaSvc := service.NewIdeaService(ideaStore, ideaVoteStore, ideaCategoryStore, ideaTransitionStore, ideaCommentStore, experimentSvc)
 
 	// Notification senders
 	slackSender := service.NewSlackSender(
@@ -202,6 +208,7 @@ func runServer() {
 	notificationHandler := handlers.NewNotificationHandler(notificationSvc)
 	mvpHandler := handlers.NewMVPHandler(mvpSvc)
 	businessHandler := handlers.NewBusinessHandler(businessSvc)
+	ideaHandler := handlers.NewIdeaHandler(ideaSvc)
 
 	// Router
 	router := api.NewRouter(api.RouterConfig{
@@ -218,6 +225,7 @@ func runServer() {
 		Notifications: notificationHandler,
 		MVP:           mvpHandler,
 		Business:      businessHandler,
+		Ideas:         ideaHandler,
 	})
 
 	// Server

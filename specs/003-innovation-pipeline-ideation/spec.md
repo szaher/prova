@@ -115,6 +115,8 @@ Users can comment on ideas to discuss feasibility, suggest refinements, or expre
 - **FR-005**: System MUST support sorting ideas by vote count, submission date, and recently updated.
 - **FR-006**: System MUST validate that title (required, max 255 characters) and problem description (required) are provided on submission.
 - **FR-007**: System MUST check for similar existing ideas during submission using text similarity and warn the submitter if potential duplicates are found.
+- **FR-031**: System MUST allow the idea submitter, editors, and admins to edit an idea's title, problem description, proposed approach, expected impact, and category while the idea is in P1 (Ideation) stage.
+- **FR-032**: System MUST prevent editing of ideas that have advanced beyond P1 stage (P2, P3, or P4).
 
 **Voting**
 - **FR-008**: System MUST allow any authenticated user to upvote an idea (one vote per user per idea).
@@ -149,7 +151,7 @@ Users can comment on ideas to discuss feasibility, suggest refinements, or expre
 **Administration**
 - **FR-028**: System MUST provide a default set of idea categories: cost reduction, revenue growth, customer experience, operational efficiency, compliance, research.
 - **FR-029**: System MUST allow admins to add or rename idea categories.
-- **FR-030**: System MUST support archiving ideas (soft-delete) rather than permanent deletion.
+- **FR-030**: System MUST support archiving ideas (soft-delete) rather than permanent deletion. The idea submitter, editors, and admins may archive an idea.
 
 ### Key Entities
 
@@ -158,7 +160,15 @@ Users can comment on ideas to discuss feasibility, suggest refinements, or expre
 - **Idea Stage Transition**: An audit record of an idea moving between pipeline stages. Key attributes: idea reference, from_stage, to_stage, rationale, actor, is_fast_track flag, timestamp.
 - **Idea Category**: A classification tag for ideas. Key attributes: name, display order, is_active flag.
 - **Idea Comment**: A discussion entry on an idea. Key attributes: idea reference, author, content, parent comment (for threading), timestamps.
-- **Pipeline Stage (reference data)**: The four defined stages — P1 Ideation, P2 Hypothesis Validation, P3 MVP, P4 Productization — each with a name, description, and order.
+- **Pipeline Stage (reference data)**: The four defined stages — P1 Ideation, P2 Hypothesis Validation, P3 MVP, P4 Productization — each with a name, description, order, and advisory entry criteria. Entry criteria are displayed as guidance for editors/admins but are not enforced by the system.
+
+## Clarifications
+
+### Session 2026-03-15
+
+- Q: Can ideas be edited after submission? → A: Editable by submitter + editors/admins while in P1 stage only.
+- Q: Who can archive ideas? → A: Submitter, editors, and admins can archive.
+- Q: Are pipeline stage entry criteria enforced or advisory? → A: Advisory — displayed as guidance, not enforced by system.
 
 ## Assumptions
 

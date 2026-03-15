@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Typography, Skeleton, Result, Row, Col } from 'antd';
-import { portfolioApi, experimentsApi } from '../services/api';
+import { portfolioApi, experimentsApi, ideasApi } from '../services/api';
 import { DashboardKPIs } from '../components/DashboardKPIs';
+import { DashboardCharts } from '../components/DashboardCharts';
 import { PortfolioTable } from '../components/PortfolioTable';
+import { PipelineSummary } from '../components/PipelineSummary';
 import type { ExperimentStatus, ReviewState } from '../types';
 
 const { Title, Text } = Typography;
@@ -47,6 +49,12 @@ export function Portfolio() {
     queryKey: ['portfolio-summary'],
     queryFn: () => portfolioApi.summary(),
     refetchInterval: 30000, // Auto-refresh every 30 seconds
+  });
+
+  // Fetch pipeline summary for charts
+  const { data: pipelineData } = useQuery({
+    queryKey: ['pipelineSummary'],
+    queryFn: () => ideasApi.getPipelineSummary(),
   });
 
   // Fetch experiments list
@@ -131,6 +139,17 @@ export function Portfolio() {
       </div>
 
       <DashboardKPIs kpis={summaryData.kpis} />
+
+      <div style={{ marginTop: 24, marginBottom: 24 }}>
+        <DashboardCharts
+          kpis={summaryData.kpis}
+          pipelineStages={pipelineData?.stages}
+        />
+      </div>
+
+      <div style={{ marginTop: 24, marginBottom: 24 }}>
+        <PipelineSummary />
+      </div>
 
       <div style={{ marginTop: 24 }}>
         <Title level={3} style={{ marginBottom: 16 }}>

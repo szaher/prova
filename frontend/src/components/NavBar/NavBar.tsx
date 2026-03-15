@@ -14,6 +14,7 @@ export function NavBar({ currentPath }: NavBarProps) {
 
   const links: { path: string; label: string; minRole?: UserRole }[] = [
     { path: '/portfolio', label: 'Portfolio' },
+    { path: '/ideas', label: 'Ideas' },
     { path: '/experiments/new', label: 'New Experiment', minRole: 'editor' },
     { path: '/review', label: 'Review Summary' },
     { path: '/admin/users', label: 'User Management', minRole: 'admin' },

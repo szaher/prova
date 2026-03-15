@@ -43,6 +43,24 @@ import type {
   CompetitiveListResponse,
   RiskEntry,
   RiskListResponse,
+  Idea,
+  IdeaListParams,
+  IdeaListResponse,
+  CreateIdeaRequest,
+  UpdateIdeaRequest,
+  CheckDuplicatesRequest,
+  CheckDuplicatesResponse,
+  ToggleVoteResponse,
+  AdvanceStageRequest,
+  RegressStageRequest,
+  FastTrackRequest,
+  IdeaCategory,
+  CreateIdeaCategoryRequest,
+  UpdateIdeaCategoryRequest,
+  IdeaComment,
+  IdeaCommentsListResponse,
+  CreateIdeaCommentRequest,
+  PipelineSummaryResponse,
 } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
@@ -387,4 +405,98 @@ export const adminApi = {
       method: 'PUT',
       body: JSON.stringify(weights),
     }),
+};
+
+// Ideas endpoints
+export const ideasApi = {
+  create: (data: CreateIdeaRequest) =>
+    request<Idea>('/api/v1/ideas', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  list: (params?: IdeaListParams) => {
+    const searchParams = new URLSearchParams();
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          searchParams.append(key, String(value));
+        }
+      });
+    }
+    const qs = searchParams.toString();
+    return request<IdeaListResponse>(`/api/v1/ideas${qs ? `?${qs}` : ''}`);
+  },
+
+  get: (id: string) => request<Idea>(`/api/v1/ideas/${id}`),
+
+  update: (id: string, data: UpdateIdeaRequest) =>
+    request<Idea>(`/api/v1/ideas/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
+  archive: (id: string) =>
+    request<Idea>(`/api/v1/ideas/${id}/archive`, { method: 'POST' }),
+
+  checkDuplicates: (data: CheckDuplicatesRequest) =>
+    request<CheckDuplicatesResponse>('/api/v1/ideas/check-duplicates', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  toggleVote: (id: string) =>
+    request<ToggleVoteResponse>(`/api/v1/ideas/${id}/vote`, { method: 'POST' }),
+
+  advanceStage: (id: string, data: AdvanceStageRequest) =>
+    request<Idea>(`/api/v1/ideas/${id}/advance`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  regressStage: (id: string, data: RegressStageRequest) =>
+    request<Idea>(`/api/v1/ideas/${id}/regress`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  fastTrack: (id: string, data: FastTrackRequest) =>
+    request<Idea>(`/api/v1/ideas/${id}/fast-track`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  listComments: (ideaId: string, page = 1, perPage = 20) =>
+    request<IdeaCommentsListResponse>(
+      `/api/v1/ideas/${ideaId}/comments?page=${page}&per_page=${perPage}`
+    ),
+
+  createComment: (ideaId: string, data: CreateIdeaCommentRequest) =>
+    request<IdeaComment>(`/api/v1/ideas/${ideaId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  deleteComment: (ideaId: string, commentId: string) =>
+    request<void>(`/api/v1/ideas/${ideaId}/comments/${commentId}`, {
+      method: 'DELETE',
+    }),
+
+  listCategories: () =>
+    request<{ categories: IdeaCategory[] }>('/api/v1/ideas/categories'),
+
+  createCategory: (data: CreateIdeaCategoryRequest) =>
+    request<IdeaCategory>('/api/v1/ideas/categories', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  updateCategory: (id: string, data: UpdateIdeaCategoryRequest) =>
+    request<IdeaCategory>(`/api/v1/ideas/categories/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
+  getPipelineSummary: () =>
+    request<PipelineSummaryResponse>('/api/v1/ideas/pipeline-summary'),
 };

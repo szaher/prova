@@ -442,4 +442,139 @@ INSERT INTO history_entries (experiment_id, entry_type, new_value, changed_by, c
   ('a0000010-0000-0000-0000-000000000010', 'status_change', '{"from":"active","to":"under_review"}', 'jordan-kim', NOW() - INTERVAL '20 days'),
   ('a0000010-0000-0000-0000-000000000010', 'status_change', '{"from":"under_review","to":"closed"}', 'dev-admin', NOW() - INTERVAL '15 days');
 
+-- ============================================================
+-- IDEAS (Innovation Pipeline)
+-- ============================================================
+
+-- Idea 1: P1 Ideation, high votes
+INSERT INTO ideas (id, title, problem_description, proposed_approach, expected_impact,
+  category_id, submitter_id, pipeline_stage, status, vote_count, created_at)
+SELECT 'b0000001-0000-0000-0000-000000000001',
+  'Automated Model Performance Monitoring',
+  'ML models in production degrade over time due to data drift, but we only discover issues when customers complain. We need proactive monitoring that detects performance degradation before it impacts users.',
+  'Build a lightweight monitoring service that tracks prediction distributions and alerts on statistical divergence from training baselines.',
+  'Reduce mean-time-to-detect model degradation from 14 days to under 4 hours. Prevent revenue loss estimated at $50K per undetected drift event.',
+  id, 'sarah-chen', 'p1_ideation', 'submitted', 5,
+  NOW() - INTERVAL '10 days'
+FROM idea_categories WHERE name = 'Operational Efficiency' LIMIT 1;
+
+-- Idea 2: P2 Hypothesis, linked to experiment
+INSERT INTO ideas (id, title, problem_description, proposed_approach, expected_impact,
+  category_id, submitter_id, pipeline_stage, status, vote_count,
+  experiment_id, created_at)
+SELECT 'b0000002-0000-0000-0000-000000000002',
+  'AI-Powered Code Documentation Generator',
+  'Engineering teams spend ~15% of their time writing and maintaining documentation. Much of this could be automated using LLMs that understand code context.',
+  'Fine-tune a code-aware LLM to generate docstrings, README updates, and API docs from source code changes.',
+  'Save each engineer 3-4 hours/week on documentation tasks while improving documentation coverage from 40% to 85%.',
+  id, 'alex-rivera', 'p2_hypothesis', 'in_progress', 8,
+  'a0000007-0000-0000-0000-000000000007',
+  NOW() - INTERVAL '25 days'
+FROM idea_categories WHERE name = 'Cost Reduction' LIMIT 1;
+
+-- Idea 3: P1 Ideation, leadership sponsored
+INSERT INTO ideas (id, title, problem_description, proposed_approach, expected_impact,
+  category_id, submitter_id, pipeline_stage, status, vote_count,
+  is_leadership_sponsored, created_at)
+SELECT 'b0000003-0000-0000-0000-000000000003',
+  'Enterprise Knowledge Graph for Cross-Team Discovery',
+  'Teams frequently duplicate work because there is no centralized way to discover what other teams have built, experimented with, or learned. Tribal knowledge is lost when people change roles.',
+  'Build a knowledge graph that indexes experiments, documents, Slack discussions, and code repos to enable semantic search across the organization.',
+  'Reduce duplicate experiments by 60% and accelerate onboarding for new team members by providing instant access to institutional knowledge.',
+  id, 'dev-admin', 'p1_ideation', 'submitted', 12,
+  true,
+  NOW() - INTERVAL '5 days'
+FROM idea_categories WHERE name = 'Research' LIMIT 1;
+
+-- Idea 4: P1, low votes, archived
+INSERT INTO ideas (id, title, problem_description, proposed_approach, expected_impact,
+  category_id, submitter_id, pipeline_stage, status, vote_count, created_at)
+SELECT 'b0000004-0000-0000-0000-000000000004',
+  'Chatbot for Internal IT Helpdesk',
+  'IT helpdesk receives 200+ tickets/week for password resets, VPN issues, and software installation. Most are repetitive and could be handled by a chatbot.',
+  'Deploy an off-the-shelf chatbot with custom FAQ training.',
+  'Reduce IT ticket volume by 40% and free up helpdesk staff for complex issues.',
+  id, 'jordan-kim', 'p1_ideation', 'archived', 1,
+  NOW() - INTERVAL '30 days'
+FROM idea_categories WHERE name = 'Operational Efficiency' LIMIT 1;
+
+-- Idea 5: P3 MVP stage
+INSERT INTO ideas (id, title, problem_description, proposed_approach, expected_impact,
+  category_id, submitter_id, pipeline_stage, status, vote_count, created_at)
+SELECT 'b0000005-0000-0000-0000-000000000005',
+  'Predictive Employee Attrition Model',
+  'Annual employee turnover is 18%, costing an estimated $45K per departure in recruitment and training. HR currently has no early warning system for at-risk employees.',
+  'Train a gradient boosted model on anonymized HR signals (engagement surveys, tenure patterns, peer review timing) to flag at-risk employees 90 days in advance.',
+  'Enable proactive retention interventions, targeting a 25% reduction in voluntary attrition within the first year.',
+  id, 'priya-patel', 'p3_mvp', 'in_progress', 15,
+  NOW() - INTERVAL '60 days'
+FROM idea_categories WHERE name = 'Revenue Growth' LIMIT 1;
+
+-- Votes
+INSERT INTO idea_votes (idea_id, voter_id) VALUES
+  ('b0000001-0000-0000-0000-000000000001', 'marcus-johnson'),
+  ('b0000001-0000-0000-0000-000000000001', 'priya-patel'),
+  ('b0000001-0000-0000-0000-000000000001', 'alex-rivera'),
+  ('b0000001-0000-0000-0000-000000000001', 'jordan-kim'),
+  ('b0000001-0000-0000-0000-000000000001', 'taylor-nguyen'),
+  ('b0000002-0000-0000-0000-000000000002', 'sarah-chen'),
+  ('b0000002-0000-0000-0000-000000000002', 'marcus-johnson'),
+  ('b0000002-0000-0000-0000-000000000002', 'priya-patel'),
+  ('b0000002-0000-0000-0000-000000000002', 'jordan-kim'),
+  ('b0000002-0000-0000-0000-000000000002', 'taylor-nguyen'),
+  ('b0000002-0000-0000-0000-000000000002', 'dev-admin'),
+  ('b0000002-0000-0000-0000-000000000002', 'alex-rivera'),
+  ('b0000003-0000-0000-0000-000000000003', 'sarah-chen'),
+  ('b0000003-0000-0000-0000-000000000003', 'marcus-johnson'),
+  ('b0000003-0000-0000-0000-000000000003', 'priya-patel'),
+  ('b0000003-0000-0000-0000-000000000003', 'alex-rivera'),
+  ('b0000003-0000-0000-0000-000000000003', 'jordan-kim'),
+  ('b0000003-0000-0000-0000-000000000003', 'taylor-nguyen'),
+  ('b0000005-0000-0000-0000-000000000005', 'sarah-chen'),
+  ('b0000005-0000-0000-0000-000000000005', 'marcus-johnson'),
+  ('b0000005-0000-0000-0000-000000000005', 'alex-rivera'),
+  ('b0000005-0000-0000-0000-000000000005', 'jordan-kim'),
+  ('b0000005-0000-0000-0000-000000000005', 'taylor-nguyen'),
+  ('b0000005-0000-0000-0000-000000000005', 'dev-admin')
+ON CONFLICT DO NOTHING;
+
+-- Stage transitions for ideas that advanced
+INSERT INTO idea_stage_transitions (idea_id, from_stage, to_stage, rationale, actor_id, actor_name, is_fast_track) VALUES
+  ('b0000002-0000-0000-0000-000000000002', 'p1_ideation', 'p2_hypothesis',
+   'Strong community support with 8 votes. Clear problem statement and measurable expected impact. Approved to proceed with hypothesis validation.',
+   'dev-admin', 'Dev Admin', false),
+  ('b0000005-0000-0000-0000-000000000005', 'p1_ideation', 'p2_hypothesis',
+   'High strategic value confirmed by leadership. 15 votes from the community. HR team is eager to partner.',
+   'dev-admin', 'Dev Admin', false),
+  ('b0000005-0000-0000-0000-000000000005', 'p2_hypothesis', 'p3_mvp',
+   'Hypothesis validated: pilot model achieved 78% accuracy in predicting attrition 60 days out. Moving to MVP to test with real retention interventions.',
+   'priya-patel', 'Priya Patel', false);
+
+-- Idea comments
+INSERT INTO idea_comments (idea_id, author_id, content, created_at) VALUES
+  ('b0000001-0000-0000-0000-000000000001', 'marcus-johnson',
+   'This is a real pain point. We had a model silently degrade for 3 weeks last quarter before anyone noticed.',
+   NOW() - INTERVAL '8 days'),
+  ('b0000001-0000-0000-0000-000000000001', 'priya-patel',
+   'Could we leverage the existing Grafana infrastructure for the alerting piece?',
+   NOW() - INTERVAL '6 days'),
+  ('b0000003-0000-0000-0000-000000000003', 'sarah-chen',
+   'Love this idea. The duplicate work problem is real — we discovered 3 teams building similar RAG pipelines independently.',
+   NOW() - INTERVAL '3 days'),
+  ('b0000003-0000-0000-0000-000000000003', 'alex-rivera',
+   'We should start with indexing the experiment hub data as a first use case. Meta but useful!',
+   NOW() - INTERVAL '2 days'),
+  ('b0000005-0000-0000-0000-000000000005', 'dev-admin',
+   'The privacy considerations here are critical. Make sure the model only uses aggregated, anonymized signals.',
+   NOW() - INTERVAL '45 days');
+
+-- Reply to a comment
+INSERT INTO idea_comments (idea_id, author_id, content, parent_id, created_at)
+SELECT 'b0000001-0000-0000-0000-000000000001', 'sarah-chen',
+  'Great suggestion! Grafana already has statistical functions we could use for drift detection.',
+  c.id, NOW() - INTERVAL '5 days'
+FROM idea_comments c
+WHERE c.author_id = 'priya-patel' AND c.idea_id = 'b0000001-0000-0000-0000-000000000001'
+LIMIT 1;
+
 COMMIT;

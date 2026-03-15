@@ -37,6 +37,7 @@ type RouterConfig struct {
 	Notifications *handlers.NotificationHandler
 	MVP           *handlers.MVPHandler
 	Business      *handlers.BusinessHandler
+	Ideas         *handlers.IdeaHandler
 }
 
 func NewRouter(cfg RouterConfig) chi.Router {
@@ -138,6 +139,32 @@ func NewRouter(cfg RouterConfig) chi.Router {
 					r.With(middleware.RequireEditor()).Patch("/risks/{entryID}", cfg.Business.UpdateRiskEntry)
 					r.With(middleware.RequireEditor()).Delete("/risks/{entryID}", cfg.Business.DeleteRiskEntry)
 				})
+			})
+		})
+
+		// Ideas (Innovation Pipeline)
+		r.Route("/api/v1/ideas", func(r chi.Router) {
+			r.With(middleware.RequireViewer()).Get("/", cfg.Ideas.ListIdeas)
+			r.With(middleware.RequireViewer()).Post("/", cfg.Ideas.CreateIdea)
+			r.With(middleware.RequireViewer()).Post("/check-duplicates", cfg.Ideas.CheckDuplicates)
+			r.With(middleware.RequireViewer()).Get("/categories", cfg.Ideas.ListCategories)
+			r.With(middleware.RequireAdmin()).Post("/categories", cfg.Ideas.CreateCategory)
+			r.With(middleware.RequireAdmin()).Patch("/categories/{categoryID}", cfg.Ideas.UpdateCategory)
+			r.With(middleware.RequireViewer()).Get("/pipeline-summary", cfg.Ideas.GetPipelineSummary)
+
+			r.Route("/{ideaID}", func(r chi.Router) {
+				r.With(middleware.RequireViewer()).Get("/", cfg.Ideas.GetIdea)
+				r.With(middleware.RequireViewer()).Patch("/", cfg.Ideas.UpdateIdea)
+				r.With(middleware.RequireViewer()).Post("/archive", cfg.Ideas.ArchiveIdea)
+				r.With(middleware.RequireViewer()).Post("/vote", cfg.Ideas.ToggleVote)
+				r.With(middleware.RequireEditor()).Post("/advance", cfg.Ideas.AdvanceStage)
+				r.With(middleware.RequireEditor()).Post("/regress", cfg.Ideas.RegressStage)
+				r.With(middleware.RequireAdmin()).Post("/fast-track", cfg.Ideas.FastTrack)
+
+				// Idea Comments
+				r.With(middleware.RequireViewer()).Get("/comments", cfg.Ideas.ListIdeaComments)
+				r.With(middleware.RequireViewer()).Post("/comments", cfg.Ideas.CreateIdeaComment)
+				r.With(middleware.RequireViewer()).Delete("/comments/{commentID}", cfg.Ideas.DeleteIdeaComment)
 			})
 		})
 

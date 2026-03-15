@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Typography, Card, Alert, Row, Col } from 'antd';
+import { ExperimentOutlined } from '@ant-design/icons';
 import { RequireAuth } from '../hooks/useAuth';
 import { experimentsApi } from '../services/api';
 import { ExperimentForm } from '../components/ExperimentForm';
 import { DuplicateWarning } from '../components/ExperimentForm/DuplicateWarning';
 import type { CreateExperimentRequest } from '../types';
 
-const { Title } = Typography;
+const { Title, Text } = Typography;
 
 interface SimilarExperiment {
   id: string;
@@ -30,20 +31,15 @@ function NewExperimentPage() {
 
     try {
       const response = await experimentsApi.create(data);
-
-      // Success - navigate to the new experiment
       navigate(`/experiments/${response.id}`);
     } catch (err: any) {
       if (err.status === 409 && !forceCreate) {
-        // Duplicate detected - show warning
         const duplicateData = err.body?.similar_experiments || [];
         setDuplicates(duplicateData);
         setShowDuplicateWarning(true);
       } else {
-        // Other error - show error message
         const errorMessage = err.body?.error || err.message || 'Failed to create experiment';
         setError(errorMessage);
-        console.error('Failed to create experiment:', err);
       }
     } finally {
       setIsSubmitting(false);
@@ -65,36 +61,42 @@ function NewExperimentPage() {
   return (
     <RequireAuth minRole="editor">
       <Row justify="center" style={{ padding: '32px 16px' }}>
-        <Col xs={24} sm={24} md={20} lg={16} xl={14}>
-          <Card>
-            <Title level={2} style={{ marginBottom: 24 }}>
+        <Col xs={24} sm={24} md={22} lg={18} xl={16}>
+          <div style={{ marginBottom: 24 }}>
+            <Title level={2} style={{ marginBottom: 4 }}>
+              <ExperimentOutlined style={{ marginRight: 8 }} />
               Register New Experiment
             </Title>
+            <Text type="secondary">
+              Walk through each step to register your experiment with all the context needed for disciplined evaluation.
+            </Text>
+          </div>
 
-            {error && (
-              <Alert
-                message="Error"
-                description={error}
-                type="error"
-                showIcon
-                closable
-                onClose={() => setError(null)}
-                style={{ marginBottom: 24 }}
-              />
-            )}
+          {error && (
+            <Alert
+              message="Error"
+              description={error}
+              type="error"
+              showIcon
+              closable
+              onClose={() => setError(null)}
+              style={{ marginBottom: 24 }}
+            />
+          )}
 
+          {showDuplicateWarning && (
+            <DuplicateWarning
+              duplicates={duplicates}
+              onConfirm={handleDuplicateConfirm}
+              onCancel={handleDuplicateCancel}
+            />
+          )}
+
+          <Card>
             <ExperimentForm
               onSubmit={(data) => handleSubmit(data, false)}
               isLoading={isSubmitting}
             />
-
-            {showDuplicateWarning && (
-              <DuplicateWarning
-                duplicates={duplicates}
-                onConfirm={handleDuplicateConfirm}
-                onCancel={handleDuplicateCancel}
-              />
-            )}
           </Card>
         </Col>
       </Row>

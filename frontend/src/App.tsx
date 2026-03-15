@@ -11,6 +11,8 @@ import { ExperimentDetailPage } from './pages/ExperimentDetail';
 import { ReviewSummaryPage } from './pages/ReviewSummary';
 import AdminUsers from './pages/AdminUsers';
 import { NotificationSettingsPage } from './pages/NotificationSettings';
+import { IdeasListPage } from './pages/IdeasList';
+import { IdeaDetailPage } from './pages/IdeaDetail';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -67,6 +69,22 @@ function AppLayout() {
             element={
               <RequireAuth minRole="admin">
                 <AdminUsers />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/ideas"
+            element={
+              <RequireAuth minRole="viewer">
+                <IdeasListPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/ideas/:ideaId"
+            element={
+              <RequireAuth minRole="viewer">
+                <IdeaDetailPage />
               </RequireAuth>
             }
           />

@@ -507,3 +507,167 @@ export interface RiskListResponse {
 export interface CompetitiveListResponse {
   entries: CompetitiveEntry[];
 }
+
+// Innovation Pipeline & Ideation
+export type PipelineStage = 'p1_ideation' | 'p2_hypothesis' | 'p3_mvp' | 'p4_productization';
+export type IdeaStatus = 'submitted' | 'in_progress' | 'archived';
+
+export interface Idea {
+  id: string;
+  title: string;
+  problem_description: string;
+  proposed_approach?: string;
+  expected_impact?: string;
+  category_id: string;
+  category_name?: string;
+  pipeline_stage: PipelineStage;
+  pipeline_stage_display?: string;
+  status: IdeaStatus;
+  submitter_id: string;
+  submitter_name?: string;
+  vote_count: number;
+  has_voted: boolean;
+  experiment_id?: string;
+  is_leadership_sponsored: boolean;
+  comment_count?: number;
+  stage_history?: IdeaStageTransition[];
+  created_at: string;
+  updated_at: string;
+  archived_at?: string;
+}
+
+export interface IdeaStageTransition {
+  id: string;
+  idea_id: string;
+  from_stage: PipelineStage;
+  to_stage: PipelineStage;
+  rationale: string;
+  actor_id: string;
+  actor_name: string;
+  is_fast_track: boolean;
+  created_at: string;
+}
+
+export interface IdeaCategory {
+  id: string;
+  name: string;
+  display_order: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IdeaComment {
+  id: string;
+  idea_id: string;
+  author_id: string;
+  author_name?: string;
+  parent_id?: string;
+  content: string;
+  is_deleted: boolean;
+  replies?: IdeaComment[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SimilarIdea {
+  id: string;
+  title: string;
+  similarity_score: number;
+}
+
+// Idea API request/response types
+export interface CreateIdeaRequest {
+  title: string;
+  problem_description: string;
+  proposed_approach?: string;
+  expected_impact?: string;
+  category_id: string;
+}
+
+export interface UpdateIdeaRequest {
+  title?: string;
+  problem_description?: string;
+  proposed_approach?: string;
+  expected_impact?: string;
+  category_id?: string;
+}
+
+export interface IdeaListParams {
+  category_id?: string;
+  pipeline_stage?: PipelineStage;
+  status?: IdeaStatus;
+  sort?: string;
+  order?: 'asc' | 'desc';
+  page?: number;
+  per_page?: number;
+}
+
+export interface IdeaListResponse {
+  ideas: Idea[];
+  total: number;
+  page: number;
+  per_page: number;
+}
+
+export interface ToggleVoteResponse {
+  voted: boolean;
+  vote_count: number;
+}
+
+export interface CheckDuplicatesRequest {
+  title: string;
+  problem_description: string;
+}
+
+export interface CheckDuplicatesResponse {
+  similar_ideas: SimilarIdea[];
+}
+
+export interface AdvanceStageRequest {
+  rationale: string;
+}
+
+export interface RegressStageRequest {
+  target_stage: PipelineStage;
+  rationale: string;
+}
+
+export interface FastTrackRequest {
+  target_stage: PipelineStage;
+  rationale: string;
+}
+
+export interface CreateIdeaCategoryRequest {
+  name: string;
+  display_order?: number;
+}
+
+export interface UpdateIdeaCategoryRequest {
+  name?: string;
+  display_order?: number;
+}
+
+export interface CreateIdeaCommentRequest {
+  content: string;
+  parent_id?: string;
+}
+
+export interface IdeaCommentsListResponse {
+  comments: IdeaComment[];
+  total: number;
+  page: number;
+  per_page: number;
+}
+
+export interface PipelineStageSummary {
+  stage: PipelineStage;
+  display_name: string;
+  count: number;
+}
+
+export interface PipelineSummaryResponse {
+  stages: PipelineStageSummary[];
+  total_ideas: number;
+  total_votes: number;
+}

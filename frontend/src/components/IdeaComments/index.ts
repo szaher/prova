@@ -1,0 +1,1 @@
+export { IdeaComments } from './IdeaComments';
