@@ -1,8 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Card, Button, Slider, Space, Typography, Progress, Alert } from 'antd';
+import { SaveOutlined } from '@ant-design/icons';
 import { scoringApi } from '../../services/api';
 import { useAuth } from '../../hooks/useAuth';
 import type { Score, UpsertScoreRequest } from '../../types';
+
+const { Text } = Typography;
 
 interface ScoreCardProps {
   experimentId: string;
@@ -61,7 +65,9 @@ export function ScoreCard({ experimentId, score, onScoreSaved }: ScoreCardProps)
     5
   ).toFixed(2);
 
-  const dimensionLabels = {
+  const compositePercent = (parseFloat(compositeScore) / 5) * 100;
+
+  const dimensionLabels: Record<keyof typeof dimensions, string> = {
     impact: 'Impact',
     feasibility: 'Feasibility',
     evidence_strength: 'Evidence Strength',
@@ -69,92 +75,82 @@ export function ScoreCard({ experimentId, score, onScoreSaved }: ScoreCardProps)
     cost_efficiency: 'Cost Efficiency',
   };
 
-  return (
-    <div style={{ border: '1px solid #ddd', borderRadius: '8px', padding: '20px', marginBottom: '20px' }}>
-      <h3 style={{ marginTop: 0, marginBottom: '20px', fontSize: '1.25rem' }}>Experiment Score</h3>
+  const marks = { 1: '1', 2: '2', 3: '3', 4: '4', 5: '5' };
 
-      <div style={{ marginBottom: '20px' }}>
+  return (
+    <Card title="Experiment Score" style={{ marginBottom: 20 }}>
+      <Space direction="vertical" style={{ width: '100%' }} size="middle">
         {Object.entries(dimensionLabels).map(([key, label]) => (
-          <div key={key} style={{ marginBottom: '15px' }}>
-            <label
-              htmlFor={`score-${key}`}
-              style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.9rem' }}
-            >
+          <div key={key}>
+            <Text strong style={{ fontSize: 14 }}>
               {label}: {dimensions[key as keyof typeof dimensions]}
-            </label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span style={{ fontSize: '0.85rem', color: '#666' }}>1</span>
-              <input
-                id={`score-${key}`}
-                type="range"
-                min="1"
-                max="5"
-                step="1"
-                value={dimensions[key as keyof typeof dimensions]}
-                onChange={(e) => handleDimensionChange(key as keyof typeof dimensions, Number(e.target.value))}
-                disabled={isViewer}
-                style={{ flex: 1 }}
-              />
-              <span style={{ fontSize: '0.85rem', color: '#666' }}>5</span>
-            </div>
+            </Text>
+            <Slider
+              min={1}
+              max={5}
+              step={1}
+              marks={marks}
+              value={dimensions[key as keyof typeof dimensions]}
+              onChange={(value) => handleDimensionChange(key as keyof typeof dimensions, value)}
+              disabled={isViewer}
+            />
           </div>
         ))}
-      </div>
 
-      <div
-        style={{
-          backgroundColor: '#f0f9ff',
-          padding: '15px',
-          borderRadius: '6px',
-          marginBottom: '15px',
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ fontSize: '0.9rem', color: '#666', marginBottom: '5px' }}>Composite Score (UI Average)</div>
-        <div style={{ fontSize: '2rem', fontWeight: 'bold', color: '#0066cc' }}>{compositeScore}</div>
-        {score && score.composite_score !== parseFloat(compositeScore) && (
-          <div style={{ fontSize: '0.85rem', color: '#666', marginTop: '5px' }}>
-            Server Weighted Score: {score.composite_score.toFixed(2)}
-          </div>
-        )}
-      </div>
-
-      {!isViewer && (
-        <button
-          onClick={handleSave}
-          disabled={saveMutation.isPending}
-          style={{
-            backgroundColor: '#0066cc',
-            color: 'white',
-            border: 'none',
-            borderRadius: '6px',
-            padding: '10px 20px',
-            fontSize: '1rem',
-            cursor: saveMutation.isPending ? 'not-allowed' : 'pointer',
-            opacity: saveMutation.isPending ? 0.6 : 1,
-          }}
+        <Card
+          size="small"
+          style={{ textAlign: 'center', backgroundColor: '#f0f9ff' }}
         >
-          {saveMutation.isPending ? 'Saving...' : 'Save Score'}
-        </button>
-      )}
+          <Text type="secondary" style={{ display: 'block', marginBottom: 8 }}>
+            Composite Score (UI Average)
+          </Text>
+          <Progress
+            type="circle"
+            percent={compositePercent}
+            format={() => compositeScore}
+            size={100}
+            strokeColor="#1677ff"
+          />
+          {score && score.composite_score !== parseFloat(compositeScore) && (
+            <Text type="secondary" style={{ display: 'block', marginTop: 8 }}>
+              Server Weighted Score: {score.composite_score.toFixed(2)}
+            </Text>
+          )}
+        </Card>
 
-      {saveMutation.isError && (
-        <div style={{ marginTop: '10px', padding: '10px', backgroundColor: '#fee', borderRadius: '4px', color: '#c00' }}>
-          Failed to save score. Please try again.
-        </div>
-      )}
+        {!isViewer && (
+          <Button
+            type="primary"
+            icon={<SaveOutlined />}
+            onClick={handleSave}
+            loading={saveMutation.isPending}
+          >
+            Save Score
+          </Button>
+        )}
 
-      {saveMutation.isSuccess && (
-        <div style={{ marginTop: '10px', padding: '10px', backgroundColor: '#efe', borderRadius: '4px', color: '#060' }}>
-          Score saved successfully!
-        </div>
-      )}
+        {saveMutation.isError && (
+          <Alert
+            message="Failed to save score. Please try again."
+            type="error"
+            showIcon
+          />
+        )}
 
-      {isViewer && (
-        <div style={{ fontSize: '0.9rem', color: '#666', fontStyle: 'italic' }}>
-          You have read-only access to scores.
-        </div>
-      )}
-    </div>
+        {saveMutation.isSuccess && (
+          <Alert
+            message="Score saved successfully!"
+            type="success"
+            showIcon
+          />
+        )}
+
+        {isViewer && (
+          <Text type="secondary" italic>
+            You have read-only access to scores.
+          </Text>
+        )}
+      </Space>
+    </Card>
   );
 }

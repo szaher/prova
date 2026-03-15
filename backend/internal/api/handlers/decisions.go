@@ -346,6 +346,9 @@ func (h *SubResourceHandler) ListDecisions(w http.ResponseWriter, r *http.Reques
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
+	if decisions == nil {
+		decisions = []domain.Decision{}
+	}
 
 	writeJSON(w, http.StatusOK, decisions)
 }
@@ -415,6 +418,10 @@ func (h *SubResourceHandler) ListHistory(w http.ResponseWriter, r *http.Request)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
+	}
+
+	if entries == nil {
+		entries = []domain.HistoryEntry{}
 	}
 
 	writeJSON(w, http.StatusOK, map[string]interface{}{

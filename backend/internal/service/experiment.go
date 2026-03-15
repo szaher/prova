@@ -40,12 +40,18 @@ type MetricStore interface {
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.Metric, error)
 }
 
+// EventEnqueuer is an optional interface for enqueuing notification events.
+type EventEnqueuer interface {
+	Enqueue(event domain.NotificationEvent)
+}
+
 // ExperimentService handles experiment business logic.
 type ExperimentService struct {
 	experiments ExperimentStore
 	hypotheses  HypothesisStore
 	metrics     MetricStore
 	history     *HistoryService
+	notifier    EventEnqueuer
 }
 
 // NewExperimentService creates a new experiment service.
@@ -61,6 +67,11 @@ func NewExperimentService(
 		metrics:     metrics,
 		history:     history,
 	}
+}
+
+// SetNotifier sets the optional notification event enqueuer.
+func (s *ExperimentService) SetNotifier(n EventEnqueuer) {
+	s.notifier = n
 }
 
 // CreateExperiment creates a new experiment with its hypothesis and initial metrics.
@@ -151,6 +162,18 @@ func (s *ExperimentService) UpdateStatus(
 
 	if err := s.experiments.Update(ctx, exp); err != nil {
 		return fmt.Errorf("update experiment: %w", err)
+	}
+
+	// Enqueue notification for status change
+	if s.notifier != nil {
+		s.notifier.Enqueue(domain.NotificationEvent{
+			ExperimentID:    exp.ID,
+			ExperimentTitle: exp.Title,
+			EventType:       "status_change",
+			ActorID:         changedBy,
+			ActorName:       changedBy,
+			Summary:         fmt.Sprintf("Status changed from %s to %s", previousStatus, string(newStatus)),
+		})
 	}
 
 	return s.history.RecordStatusChange(ctx, id, previousStatus, string(newStatus), changedBy)
@@ -277,6 +300,18 @@ func (s *ExperimentService) UpdateOwner(
 
 	if err := s.experiments.Update(ctx, exp); err != nil {
 		return fmt.Errorf("update owner: %w", err)
+	}
+
+	// Enqueue notification for ownership change
+	if s.notifier != nil {
+		s.notifier.Enqueue(domain.NotificationEvent{
+			ExperimentID:    exp.ID,
+			ExperimentTitle: exp.Title,
+			EventType:       "ownership_change",
+			ActorID:         changedBy,
+			ActorName:       changedBy,
+			Summary:         fmt.Sprintf("Ownership changed from %s to %s", previousOwnerName, newOwnerName),
+		})
 	}
 
 	return s.history.RecordOwnerChange(ctx, id, previousOwnerID, previousOwnerName, newOwnerID, newOwnerName, changedBy)

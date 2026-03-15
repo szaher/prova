@@ -1,0 +1,1 @@
+export { CompetitiveMatrix } from './CompetitiveMatrix';

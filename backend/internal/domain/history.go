@@ -11,14 +11,18 @@ import (
 type HistoryEntryType string
 
 const (
-	HistoryEntryTypeStatusChange   HistoryEntryType = "status_change"
-	HistoryEntryTypeOwnerChange    HistoryEntryType = "owner_change"
-	HistoryEntryTypeDecision       HistoryEntryType = "decision"
-	HistoryEntryTypeMetricUpdate   HistoryEntryType = "metric_update"
-	HistoryEntryTypeSpendAdded     HistoryEntryType = "spend_added"
-	HistoryEntryTypeArtifactAdded  HistoryEntryType = "artifact_added"
-	HistoryEntryTypeWebhookUpdate  HistoryEntryType = "webhook_update"
-	HistoryEntryTypeReopen         HistoryEntryType = "reopen"
+	HistoryEntryTypeStatusChange     HistoryEntryType = "status_change"
+	HistoryEntryTypeOwnerChange      HistoryEntryType = "owner_change"
+	HistoryEntryTypeDecision         HistoryEntryType = "decision"
+	HistoryEntryTypeMetricUpdate     HistoryEntryType = "metric_update"
+	HistoryEntryTypeSpendAdded       HistoryEntryType = "spend_added"
+	HistoryEntryTypeArtifactAdded    HistoryEntryType = "artifact_added"
+	HistoryEntryTypeWebhookUpdate    HistoryEntryType = "webhook_update"
+	HistoryEntryTypeReopen           HistoryEntryType = "reopen"
+	HistoryEntryTypeComment          HistoryEntryType = "comment"
+	HistoryEntryTypeCommentReply     HistoryEntryType = "comment_reply"
+	HistoryEntryTypeMVPItemAdded     HistoryEntryType = "mvp_item_added"
+	HistoryEntryTypeMVPItemCompleted HistoryEntryType = "mvp_item_completed"
 )
 
 // String returns the string representation of HistoryEntryType
@@ -31,7 +35,8 @@ func (h HistoryEntryType) IsValid() bool {
 	switch h {
 	case HistoryEntryTypeStatusChange, HistoryEntryTypeOwnerChange, HistoryEntryTypeDecision,
 		HistoryEntryTypeMetricUpdate, HistoryEntryTypeSpendAdded, HistoryEntryTypeArtifactAdded,
-		HistoryEntryTypeWebhookUpdate, HistoryEntryTypeReopen:
+		HistoryEntryTypeWebhookUpdate, HistoryEntryTypeReopen, HistoryEntryTypeComment,
+		HistoryEntryTypeCommentReply, HistoryEntryTypeMVPItemAdded, HistoryEntryTypeMVPItemCompleted:
 		return true
 	default:
 		return false

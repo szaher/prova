@@ -1,106 +1,96 @@
+import { useNavigate } from 'react-router-dom';
+import { Layout, Menu, Avatar, Tag, Button, Space } from 'antd';
+import { UserOutlined, LogoutOutlined } from '@ant-design/icons';
 import { useAuth } from '../../hooks/useAuth';
+import type { UserRole } from '../../types';
 
 interface NavBarProps {
   currentPath: string;
 }
 
 export function NavBar({ currentPath }: NavBarProps) {
-  const { user, logout } = useAuth();
+  const { user, logout, hasRole } = useAuth();
+  const navigate = useNavigate();
 
-  const links = [
+  const links: { path: string; label: string; minRole?: UserRole }[] = [
     { path: '/portfolio', label: 'Portfolio' },
-    { path: '/experiments/new', label: 'New Experiment', minRole: 'editor' as const },
+    { path: '/experiments/new', label: 'New Experiment', minRole: 'editor' },
     { path: '/review', label: 'Review Summary' },
+    { path: '/admin/users', label: 'User Management', minRole: 'admin' },
+    { path: '/settings/notifications', label: 'Notifications' },
   ];
 
+  const visibleLinks = links.filter(link => !link.minRole || hasRole(link.minRole));
+
+  // Determine which menu key is selected
+  const selectedKey = visibleLinks.find(
+    link => currentPath === link.path || currentPath.startsWith(link.path + '/')
+  )?.path;
+
+  const menuItems = visibleLinks.map(link => ({
+    key: link.path,
+    label: link.label,
+  }));
+
+  const roleColorMap: Record<UserRole, string> = {
+    admin: 'red',
+    editor: 'blue',
+    viewer: 'default',
+  };
+
   return (
-    <nav
+    <Layout.Header
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '0 2rem',
-        height: '56px',
-        backgroundColor: '#111827',
-        color: 'white',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.3)',
+        padding: '0 24px',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
-        <a
-          href="/portfolio"
+      <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
+        <div
           style={{
             fontSize: '1.1rem',
             fontWeight: 700,
             color: 'white',
-            textDecoration: 'none',
+            marginRight: '24px',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
           }}
+          onClick={() => navigate('/portfolio')}
         >
           AI Experiment Hub
-        </a>
-
-        <div style={{ display: 'flex', gap: '0.25rem' }}>
-          {links.map((link) => {
-            const isActive = currentPath === link.path || currentPath.startsWith(link.path + '/');
-            return (
-              <a
-                key={link.path}
-                href={link.path}
-                style={{
-                  padding: '0.5rem 1rem',
-                  borderRadius: '0.375rem',
-                  fontSize: '0.875rem',
-                  fontWeight: 500,
-                  color: isActive ? 'white' : '#9ca3af',
-                  backgroundColor: isActive ? '#374151' : 'transparent',
-                  textDecoration: 'none',
-                  transition: 'background-color 0.15s',
-                }}
-              >
-                {link.label}
-              </a>
-            );
-          })}
         </div>
+
+        <Menu
+          theme="dark"
+          mode="horizontal"
+          selectedKeys={selectedKey ? [selectedKey] : []}
+          items={menuItems}
+          onClick={({ key }) => navigate(key)}
+          style={{ flex: 1, minWidth: 0 }}
+        />
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.875rem' }}>
-        {user && (
-          <>
-            <span style={{ color: '#9ca3af' }}>
-              {user.display_name}
-              <span
-                style={{
-                  marginLeft: '0.5rem',
-                  padding: '0.125rem 0.5rem',
-                  borderRadius: '0.25rem',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  backgroundColor: '#374151',
-                  color: '#d1d5db',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {user.role}
-              </span>
-            </span>
-            <button
-              onClick={() => logout()}
-              style={{
-                padding: '0.375rem 0.75rem',
-                fontSize: '0.8rem',
-                backgroundColor: 'transparent',
-                border: '1px solid #4b5563',
-                borderRadius: '0.375rem',
-                color: '#9ca3af',
-                cursor: 'pointer',
-              }}
-            >
-              Logout
-            </button>
-          </>
-        )}
-      </div>
-    </nav>
+      {user && (
+        <Space size="middle" style={{ marginLeft: 16 }}>
+          <Space size="small">
+            <Avatar size="small" icon={<UserOutlined />} />
+            <span style={{ color: 'rgba(255,255,255,0.85)' }}>{user.display_name}</span>
+            <Tag color={roleColorMap[user.role]} style={{ marginInlineEnd: 0 }}>
+              {user.role.toUpperCase()}
+            </Tag>
+          </Space>
+          <Button
+            type="text"
+            icon={<LogoutOutlined />}
+            onClick={() => logout()}
+            style={{ color: 'rgba(255,255,255,0.65)' }}
+          >
+            Logout
+          </Button>
+        </Space>
+      )}
+    </Layout.Header>
   );
 }

@@ -1,7 +1,24 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  Card,
+  Form,
+  Select,
+  Input,
+  Button,
+  Alert,
+  Timeline,
+  Tag,
+  Space,
+  Typography,
+  Divider,
+} from 'antd';
+import { SendOutlined } from '@ant-design/icons';
 import { decisionsApi } from '../../services/api';
 import type { Decision, DecisionType, CreateDecisionRequest } from '../../types';
+
+const { Text, Title } = Typography;
+const { TextArea } = Input;
 
 interface DecisionPanelProps {
   experimentId: string;
@@ -9,6 +26,13 @@ interface DecisionPanelProps {
   onDecisionRecorded?: (decision: Decision) => void;
   hasSuccessCriteriaMet?: boolean;
 }
+
+const decisionOptions: { value: DecisionType; label: string; color: string }[] = [
+  { value: 'stop', label: 'Stop', color: 'red' },
+  { value: 'continue', label: 'Continue', color: 'blue' },
+  { value: 'standardize', label: 'Standardize', color: 'green' },
+  { value: 'productize', label: 'Productize', color: 'purple' },
+];
 
 export function DecisionPanel({
   experimentId,
@@ -31,11 +55,8 @@ export function DecisionPanel({
     },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const handleSubmit = () => {
     if (!rationale.trim()) {
-      alert('Rationale is required');
       return;
     }
 
@@ -55,169 +76,96 @@ export function DecisionPanel({
     setShowWarning(false);
   };
 
-  const decisionOptions: { value: DecisionType; label: string; color: string }[] = [
-    { value: 'stop', label: 'Stop', color: '#dc2626' },
-    { value: 'continue', label: 'Continue', color: '#0066cc' },
-    { value: 'standardize', label: 'Standardize', color: '#059669' },
-    { value: 'productize', label: 'Productize', color: '#7c3aed' },
-  ];
-
   return (
-    <div style={{ border: '1px solid #ddd', borderRadius: '8px', padding: '20px', marginBottom: '20px' }}>
-      <h3 style={{ marginTop: 0, marginBottom: '20px', fontSize: '1.25rem' }}>Record Decision</h3>
+    <Card title="Record Decision" style={{ marginBottom: 20 }}>
+      <Form layout="vertical" onFinish={handleSubmit}>
+        <Form.Item label="Decision Type">
+          <Select
+            value={decisionType}
+            onChange={handleDecisionTypeChange}
+            options={decisionOptions.map((opt) => ({
+              value: opt.value,
+              label: (
+                <Tag color={opt.color}>{opt.label}</Tag>
+              ),
+            }))}
+          />
+        </Form.Item>
 
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '20px' }}>
-          <label style={{ display: 'block', marginBottom: '10px', fontWeight: 'bold', fontSize: '0.9rem' }}>
-            Decision Type
-          </label>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            {decisionOptions.map((option) => (
-              <label
-                key={option.value}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  padding: '8px 12px',
-                  borderRadius: '6px',
-                  border: `2px solid ${decisionType === option.value ? option.color : '#ddd'}`,
-                  backgroundColor: decisionType === option.value ? `${option.color}15` : 'white',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s',
-                }}
-              >
-                <input
-                  type="radio"
-                  name="decisionType"
-                  value={option.value}
-                  checked={decisionType === option.value}
-                  onChange={() => handleDecisionTypeChange(option.value)}
-                  style={{ marginRight: '8px' }}
-                />
-                <span style={{ fontWeight: decisionType === option.value ? 'bold' : 'normal', color: option.color }}>
-                  {option.label}
-                </span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <div style={{ marginBottom: '20px' }}>
-          <label htmlFor="rationale" style={{ display: 'block', marginBottom: '5px', fontWeight: 'bold', fontSize: '0.9rem' }}>
-            Rationale <span style={{ color: '#dc2626' }}>*</span>
-          </label>
-          <textarea
-            id="rationale"
+        <Form.Item
+          label="Rationale"
+          required
+          help={!rationale.trim() ? 'Rationale is required' : undefined}
+          validateStatus={!rationale.trim() ? 'error' : undefined}
+        >
+          <TextArea
             value={rationale}
             onChange={(e) => setRationale(e.target.value)}
-            required
             rows={4}
             placeholder="Explain the reasoning behind this decision..."
-            style={{
-              width: '100%',
-              padding: '10px',
-              border: '1px solid #ddd',
-              borderRadius: '6px',
-              fontSize: '1rem',
-              fontFamily: 'inherit',
-              resize: 'vertical',
-            }}
           />
-        </div>
+        </Form.Item>
 
         {showWarning && (
-          <div
-            style={{
-              padding: '15px',
-              backgroundColor: '#fef3c7',
-              border: '1px solid #f59e0b',
-              borderRadius: '6px',
-              marginBottom: '15px',
-            }}
-          >
-            <strong style={{ color: '#92400e' }}>Warning:</strong>
-            <p style={{ margin: '5px 0 0 0', color: '#92400e' }}>
-              You are recording a {decisionType} decision without success criteria being met. Are you sure you want to
-              proceed? Click Submit again to confirm.
-            </p>
-          </div>
+          <Alert
+            type="warning"
+            showIcon
+            message="Warning"
+            description={`You are recording a ${decisionType} decision without success criteria being met. Are you sure you want to proceed? Click Submit again to confirm.`}
+            style={{ marginBottom: 16 }}
+          />
         )}
 
         {createMutation.isError && (
-          <div
-            style={{
-              padding: '10px',
-              backgroundColor: '#fee',
-              border: '1px solid #fcc',
-              borderRadius: '4px',
-              color: '#c00',
-              marginBottom: '15px',
-            }}
-          >
-            Failed to record decision. Please try again.
-          </div>
+          <Alert
+            type="error"
+            message="Failed to record decision. Please try again."
+            showIcon
+            style={{ marginBottom: 16 }}
+          />
         )}
 
-        <button
-          type="submit"
-          disabled={createMutation.isPending}
-          style={{
-            backgroundColor: '#0066cc',
-            color: 'white',
-            border: 'none',
-            borderRadius: '6px',
-            padding: '10px 20px',
-            fontSize: '1rem',
-            cursor: createMutation.isPending ? 'not-allowed' : 'pointer',
-            opacity: createMutation.isPending ? 0.6 : 1,
-          }}
+        <Button
+          type="primary"
+          htmlType="submit"
+          icon={<SendOutlined />}
+          loading={createMutation.isPending}
         >
-          {createMutation.isPending ? 'Submitting...' : showWarning ? 'Confirm Submit' : 'Submit Decision'}
-        </button>
-      </form>
+          {showWarning ? 'Confirm Submit' : 'Submit Decision'}
+        </Button>
+      </Form>
 
       {decisions.length > 0 && (
-        <div style={{ marginTop: '30px' }}>
-          <h4 style={{ fontSize: '1.1rem', marginBottom: '15px' }}>Decision History</h4>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
-            {decisions.map((decision) => {
+        <>
+          <Divider />
+          <Title level={5}>Decision History</Title>
+          <Timeline
+            items={decisions.map((decision) => {
               const option = decisionOptions.find((opt) => opt.value === decision.decision_type);
-              return (
-                <div
-                  key={decision.id}
-                  style={{
-                    padding: '15px',
-                    border: `1px solid ${option?.color || '#ddd'}`,
-                    borderLeft: `4px solid ${option?.color || '#ddd'}`,
-                    borderRadius: '6px',
-                    backgroundColor: '#fafafa',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                    <span
-                      style={{
-                        fontWeight: 'bold',
-                        color: option?.color || '#333',
-                        textTransform: 'uppercase',
-                        fontSize: '0.85rem',
-                      }}
-                    >
-                      {decision.decision_type}
-                    </span>
-                    <span style={{ fontSize: '0.85rem', color: '#666' }}>
-                      {new Date(decision.created_at).toLocaleDateString()}
-                    </span>
-                  </div>
-                  <p style={{ margin: '0 0 8px 0', color: '#333' }}>{decision.rationale}</p>
-                  <div style={{ fontSize: '0.85rem', color: '#666' }}>
-                    Reviewer: <strong>{decision.reviewer_name}</strong>
-                  </div>
-                </div>
-              );
+              return {
+                key: decision.id,
+                color: option?.color || 'gray',
+                children: (
+                  <Space direction="vertical" size={4}>
+                    <Space>
+                      <Tag color={option?.color || 'default'}>
+                        {decision.decision_type.toUpperCase()}
+                      </Tag>
+                      <Text type="secondary">
+                        {new Date(decision.created_at).toLocaleDateString()}
+                      </Text>
+                    </Space>
+                    <Text>{decision.rationale}</Text>
+                    <Text type="secondary" style={{ fontSize: '0.85rem' }}>
+                      Reviewer: <strong>{decision.reviewer_name}</strong>
+                    </Text>
+                  </Space>
+                ),
+              };
             })}
-          </div>
-        </div>
+          />
+        </>
       )}
-    </div>
+    </Card>
   );
 }

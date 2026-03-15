@@ -37,6 +37,7 @@ type AuthConfig struct {
 type UserStore interface {
 	GetBySubjectID(ctx context.Context, subjectID string) (*domain.User, error)
 	Create(ctx context.Context, user *domain.User) error
+	Upsert(ctx context.Context, subjectID, displayName, email string) (*domain.User, error)
 }
 
 // AuthMiddleware provides OIDC-based authentication middleware
@@ -117,10 +118,16 @@ func (am *AuthMiddleware) Middleware() func(http.Handler) http.Handler {
 				return
 			}
 
-			// Get user from database
+			// Get user from database (role comes from DB, not JWT)
 			user, err := am.userStore.GetBySubjectID(r.Context(), claims.SubjectID)
 			if err != nil {
 				am.unauthorized(w, "user not found")
+				return
+			}
+
+			// Check if user is deactivated
+			if !user.IsActive {
+				am.unauthorized(w, "user account is deactivated")
 				return
 			}
 
@@ -174,27 +181,16 @@ func (am *AuthMiddleware) HandleCallback(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	// Look up or create user
-	user, err := am.userStore.GetBySubjectID(ctx, claims.Subject)
+	// Auto-register or update user via upsert
+	displayName := claims.Name
+	if displayName == "" {
+		displayName = claims.Email
+	}
+
+	user, err := am.userStore.Upsert(ctx, claims.Subject, displayName, claims.Email)
 	if err != nil {
-		// User doesn't exist, create new user
-		displayName := claims.Name
-		if displayName == "" {
-			displayName = claims.Email
-		}
-
-		user = &domain.User{
-			SubjectID:   claims.Subject,
-			DisplayName: displayName,
-			Role:        domain.UserRoleViewer, // Default role
-			CreatedAt:   time.Now(),
-			UpdatedAt:   time.Now(),
-		}
-
-		if err := am.userStore.Create(ctx, user); err != nil {
-			http.Error(w, fmt.Sprintf("failed to create user: %v", err), http.StatusInternalServerError)
-			return
-		}
+		http.Error(w, fmt.Sprintf("failed to upsert user: %v", err), http.StatusInternalServerError)
+		return
 	}
 
 	// Create session JWT

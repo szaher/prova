@@ -28,11 +28,15 @@ type RouterConfig struct {
 	RateLimiter  *middleware.RateLimiter
 	StaticDir    string // serve frontend SPA from this dir if set
 
-	Experiments *handlers.ExperimentHandler
-	SubResource *handlers.SubResourceHandler
-	Portfolio   *handlers.PortfolioHandler
-	Admin       *handlers.AdminHandler
-	Webhooks    *handlers.WebhookHandler
+	Experiments   *handlers.ExperimentHandler
+	SubResource   *handlers.SubResourceHandler
+	Portfolio     *handlers.PortfolioHandler
+	Admin         *handlers.AdminHandler
+	Webhooks      *handlers.WebhookHandler
+	Comments      *handlers.CommentHandler
+	Notifications *handlers.NotificationHandler
+	MVP           *handlers.MVPHandler
+	Business      *handlers.BusinessHandler
 }
 
 func NewRouter(cfg RouterConfig) chi.Router {
@@ -105,6 +109,35 @@ func NewRouter(cfg RouterConfig) chi.Router {
 				r.With(middleware.RequireEditor()).Post("/webhook-mappings", cfg.Webhooks.CreateWebhookMapping)
 				r.With(middleware.RequireEditor()).Get("/webhook-mappings", cfg.Webhooks.ListWebhookMappings)
 				r.With(middleware.RequireEditor()).Delete("/webhook-mappings/{mappingID}", cfg.Webhooks.DeleteWebhookMapping)
+
+				// Comments
+				r.With(middleware.RequireViewer()).Get("/comments", cfg.Comments.ListComments)
+				r.With(middleware.RequireViewer()).Post("/comments", cfg.Comments.CreateComment)
+				r.With(middleware.RequireViewer()).Delete("/comments/{commentID}", cfg.Comments.DeleteComment)
+
+				// MVP Items
+				r.With(middleware.RequireViewer()).Get("/mvp-items", cfg.MVP.ListItems)
+				r.With(middleware.RequireEditor()).Post("/mvp-items", cfg.MVP.CreateItem)
+				r.With(middleware.RequireEditor()).Patch("/mvp-items/{itemID}", cfg.MVP.UpdateItem)
+				r.With(middleware.RequireEditor()).Delete("/mvp-items/{itemID}", cfg.MVP.DeleteItem)
+
+				// Business Analysis
+				r.Route("/business", func(r chi.Router) {
+					r.With(middleware.RequireViewer()).Get("/market", cfg.Business.GetMarketAnalysis)
+					r.With(middleware.RequireEditor()).Put("/market", cfg.Business.UpsertMarketAnalysis)
+					r.With(middleware.RequireViewer()).Get("/gtm", cfg.Business.GetGTMStrategy)
+					r.With(middleware.RequireEditor()).Put("/gtm", cfg.Business.UpsertGTMStrategy)
+					r.With(middleware.RequireViewer()).Get("/roi", cfg.Business.GetROIProjection)
+					r.With(middleware.RequireEditor()).Put("/roi", cfg.Business.UpsertROIProjection)
+					r.With(middleware.RequireViewer()).Get("/competitive", cfg.Business.ListCompetitiveEntries)
+					r.With(middleware.RequireEditor()).Post("/competitive", cfg.Business.CreateCompetitiveEntry)
+					r.With(middleware.RequireEditor()).Patch("/competitive/{entryID}", cfg.Business.UpdateCompetitiveEntry)
+					r.With(middleware.RequireEditor()).Delete("/competitive/{entryID}", cfg.Business.DeleteCompetitiveEntry)
+					r.With(middleware.RequireViewer()).Get("/risks", cfg.Business.ListRiskEntries)
+					r.With(middleware.RequireEditor()).Post("/risks", cfg.Business.CreateRiskEntry)
+					r.With(middleware.RequireEditor()).Patch("/risks/{entryID}", cfg.Business.UpdateRiskEntry)
+					r.With(middleware.RequireEditor()).Delete("/risks/{entryID}", cfg.Business.DeleteRiskEntry)
+				})
 			})
 		})
 
@@ -114,13 +147,24 @@ func NewRouter(cfg RouterConfig) chi.Router {
 			r.With(middleware.RequireViewer()).Get("/review-export", cfg.Portfolio.ReviewExport)
 		})
 
+		// Notifications
+		r.Route("/api/v1/notifications", func(r chi.Router) {
+			r.Get("/preferences", cfg.Notifications.GetPreferences)
+			r.Put("/preferences", cfg.Notifications.UpdatePreferences)
+		})
+
 		// Admin
 		r.Route("/api/v1/admin", func(r chi.Router) {
 			r.Use(middleware.RequireAdmin())
 			r.Get("/users", cfg.Admin.ListUsers)
 			r.Put("/users/{subjectID}/role", cfg.Admin.UpdateUserRole)
+			r.Put("/users/{subjectID}/active", cfg.Admin.UpdateUserActive)
 			r.Get("/score-weights", cfg.Admin.GetScoreWeights)
 			r.Put("/score-weights", cfg.Admin.UpdateScoreWeights)
+			r.Get("/settings", cfg.Admin.GetSettings)
+			r.Put("/settings", cfg.Admin.UpdateSettings)
+			r.Get("/notifications/config", cfg.Notifications.GetAdminConfig)
+			r.Put("/notifications/config", cfg.Notifications.UpdateAdminConfig)
 		})
 	})
 

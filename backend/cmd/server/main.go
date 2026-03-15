@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -20,6 +21,7 @@ import (
 	"github.com/szaher/designs/aiexphub/backend/internal/api/middleware"
 	"github.com/szaher/designs/aiexphub/backend/internal/service"
 	"github.com/szaher/designs/aiexphub/backend/internal/store/postgres"
+	"github.com/szaher/designs/aiexphub/backend/internal/worker"
 )
 
 func main() {
@@ -90,6 +92,15 @@ func runServer() {
 	scoreWeightStore := postgres.NewScoreWeightStore(pool)
 	historyStore := postgres.NewHistoryStore(pool)
 	webhookMappingStore := postgres.NewWebhookMappingStore(pool)
+	userStore := postgres.NewUserStore(pool)
+	commentStore := postgres.NewCommentStore(pool)
+	notificationStore := postgres.NewNotificationStore(pool)
+	mvpStore := postgres.NewMVPStore(pool)
+	marketStore := postgres.NewMarketAnalysisStore(pool)
+	gtmStore := postgres.NewGTMStore(pool)
+	roiStore := postgres.NewROIStore(pool)
+	competitiveStore := postgres.NewCompetitiveStore(pool)
+	riskStore := postgres.NewRiskStore(pool)
 
 	// Services
 	historySvc := service.NewHistoryService(historyStore)
@@ -101,19 +112,39 @@ func runServer() {
 		spendStore, decisionStore, artifactStore, scoreStore,
 	)
 	webhookSvc := service.NewWebhookService(webhookMappingStore, experimentStore, historySvc)
+	userSvc := service.NewUserService(userStore)
+	commentSvc := service.NewCommentService(commentStore, historyStore)
+	mvpSvc := service.NewMVPService(mvpStore, historyStore)
+	businessSvc := service.NewBusinessService(marketStore, gtmStore, roiStore, competitiveStore, riskStore)
+
+	// Notification senders
+	slackSender := service.NewSlackSender(
+		os.Getenv("SLACK_BOT_TOKEN"),
+		os.Getenv("SLACK_DEFAULT_CHANNEL"),
+		os.Getenv("SLACK_BOT_TOKEN") != "",
+	)
+	emailSender := service.NewEmailSender(
+		os.Getenv("SMTP_HOST"),
+		smtpPort(),
+		os.Getenv("SMTP_USERNAME"),
+		os.Getenv("SMTP_PASSWORD"),
+		os.Getenv("SMTP_FROM"),
+		os.Getenv("SMTP_HOST") != "",
+	)
+	notificationSvc := service.NewNotificationService(notificationStore, slackSender, emailSender, userStore, experimentStore)
 
 	// Auth middleware
 	var authProvider api.AuthProvider
 	if devMode {
 		log.Println("WARNING: Running in DEV_MODE - authentication is bypassed, all requests are admin")
-		authProvider = middleware.NewDevAuthMiddleware()
+		authProvider = middleware.NewDevAuthMiddleware(userStore)
 	} else {
 		authMW, err := middleware.NewAuthMiddleware(ctx, middleware.AuthConfig{
 			OIDCIssuerURL: mustEnv("OIDC_ISSUER_URL"),
 			ClientID:      mustEnv("OIDC_CLIENT_ID"),
 			ClientSecret:  mustEnv("OIDC_CLIENT_SECRET"),
 			SessionSecret: mustEnv("SESSION_SECRET"),
-		}, nil)
+		}, userStore)
 		if err != nil {
 			log.Fatalf("Failed to initialize auth middleware: %v", err)
 		}
@@ -132,6 +163,26 @@ func runServer() {
 	// Static file serving
 	staticDir := os.Getenv("STATIC_DIR")
 
+	// Notification worker
+	notifWorker := worker.NewNotificationWorker(notificationSvc, 1000)
+	notifWorker.Start(ctx)
+	defer notifWorker.Stop()
+
+	// Wire notification worker into experiment and comment services
+	experimentSvc.SetNotifier(notifWorker)
+	commentSvc.SetNotifier(notifWorker)
+
+	// Digest worker
+	digestWorker := worker.NewDigestWorker(
+		os.Getenv("DIGEST_SCHEDULE"),
+		notificationSvc,
+		experimentStore,
+	)
+	if err := digestWorker.Start(); err != nil {
+		log.Printf("WARNING: failed to start digest worker: %v", err)
+	}
+	defer digestWorker.Stop()
+
 	// Webhook secrets
 	githubSecret := os.Getenv("GITHUB_WEBHOOK_SECRET")
 	jiraSecret := os.Getenv("JIRA_WEBHOOK_SECRET")
@@ -145,20 +196,28 @@ func runServer() {
 		metricStore, spendStore, artifactStore, decisionStore, scoringSvc, historySvc,
 	)
 	portfolioHandler := handlers.NewPortfolioHandler(portfolioSvc)
-	adminHandler := handlers.NewAdminHandler(nil, scoringSvc)
+	adminHandler := handlers.NewAdminHandler(userSvc, scoringSvc)
 	webhookHandler := handlers.NewWebhookHandler(webhookSvc, githubSecret, jiraSecret)
+	commentHandler := handlers.NewCommentHandler(commentSvc)
+	notificationHandler := handlers.NewNotificationHandler(notificationSvc)
+	mvpHandler := handlers.NewMVPHandler(mvpSvc)
+	businessHandler := handlers.NewBusinessHandler(businessSvc)
 
 	// Router
 	router := api.NewRouter(api.RouterConfig{
-		Auth:         authProvider,
-		AllowOrigins: allowOrigins,
-		RateLimiter:  rl,
-		StaticDir:    staticDir,
-		Experiments:  experimentHandler,
-		SubResource:  subResourceHandler,
-		Portfolio:    portfolioHandler,
-		Admin:        adminHandler,
-		Webhooks:     webhookHandler,
+		Auth:          authProvider,
+		AllowOrigins:  allowOrigins,
+		RateLimiter:   rl,
+		StaticDir:     staticDir,
+		Experiments:   experimentHandler,
+		SubResource:   subResourceHandler,
+		Portfolio:     portfolioHandler,
+		Admin:         adminHandler,
+		Webhooks:      webhookHandler,
+		Comments:      commentHandler,
+		Notifications: notificationHandler,
+		MVP:           mvpHandler,
+		Business:      businessHandler,
 	})
 
 	// Server
@@ -204,4 +263,16 @@ func mustEnv(key string) string {
 		log.Fatalf("Required environment variable %s is not set", key)
 	}
 	return val
+}
+
+func smtpPort() int {
+	portStr := os.Getenv("SMTP_PORT")
+	if portStr == "" {
+		return 587
+	}
+	port, err := strconv.Atoi(portStr)
+	if err != nil {
+		return 587
+	}
+	return port
 }

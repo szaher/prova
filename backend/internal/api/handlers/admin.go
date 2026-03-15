@@ -12,27 +12,42 @@ import (
 
 // AdminHandler handles admin API endpoints.
 type AdminHandler struct {
-	userStore middleware.UserStore
-	scoring   *service.ScoringService
+	users   *service.UserService
+	scoring *service.ScoringService
 }
 
 // NewAdminHandler creates a new admin handler.
-func NewAdminHandler(userStore middleware.UserStore, scoring *service.ScoringService) *AdminHandler {
+func NewAdminHandler(users *service.UserService, scoring *service.ScoringService) *AdminHandler {
 	return &AdminHandler{
-		userStore: userStore,
-		scoring:   scoring,
+		users:   users,
+		scoring: scoring,
 	}
 }
 
 // ListUsers handles GET /api/v1/admin/users.
-// In the MVP, this returns the current authenticated user since there's no user store.
 func (h *AdminHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
-	user, ok := middleware.UserFromContext(r.Context())
-	if !ok {
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
+	// Parse query parameters
+	search := r.URL.Query().Get("search")
+	role := r.URL.Query().Get("role")
+
+	var activeOnly *bool
+	if activeStr := r.URL.Query().Get("active"); activeStr != "" {
+		active := activeStr == "true"
+		activeOnly = &active
+	}
+
+	users, err := h.users.ListUsers(r.Context(), search, role, activeOnly)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
-	writeJSON(w, http.StatusOK, []domain.User{*user})
+
+	// Handle nil slice → empty slice
+	if users == nil {
+		users = []domain.User{}
+	}
+
+	writeJSON(w, http.StatusOK, map[string]interface{}{"users": users})
 }
 
 // UpdateUserRole handles PUT /api/v1/admin/users/:subject_id/role.
@@ -57,14 +72,37 @@ func (h *AdminHandler) UpdateUserRole(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user, err := h.userStore.GetBySubjectID(r.Context(), subjectID)
+	user, err := h.users.UpdateRole(r.Context(), subjectID, role)
 	if err != nil {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "user not found"})
 		return
 	}
 
-	user.Role = role
-	// Note: would need an Update method on UserStore - for MVP, this is a placeholder
+	writeJSON(w, http.StatusOK, user)
+}
+
+// UpdateUserActive handles PUT /api/v1/admin/users/:subject_id/active.
+func (h *AdminHandler) UpdateUserActive(w http.ResponseWriter, r *http.Request) {
+	subjectID := chi.URLParam(r, "subjectID")
+	if subjectID == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "subject_id is required"})
+		return
+	}
+
+	var req struct {
+		IsActive bool `json:"is_active"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+		return
+	}
+
+	user, err := h.users.UpdateActive(r.Context(), subjectID, req.IsActive)
+	if err != nil {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "user not found"})
+		return
+	}
+
 	writeJSON(w, http.StatusOK, user)
 }
 
@@ -77,6 +115,39 @@ func (h *AdminHandler) GetScoreWeights(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, weights)
+}
+
+// AdminSettings represents application-wide settings.
+type AdminSettings struct {
+	BaseCurrency       string `json:"base_currency"`
+	StaleThresholdDays int    `json:"stale_threshold_days"`
+}
+
+var defaultSettings = AdminSettings{
+	BaseCurrency:       "USD",
+	StaleThresholdDays: 30,
+}
+
+// GetSettings handles GET /api/v1/admin/settings.
+func (h *AdminHandler) GetSettings(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, defaultSettings)
+}
+
+// UpdateSettings handles PUT /api/v1/admin/settings.
+func (h *AdminHandler) UpdateSettings(w http.ResponseWriter, r *http.Request) {
+	var req AdminSettings
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid request body"})
+		return
+	}
+	if req.BaseCurrency == "" {
+		req.BaseCurrency = "USD"
+	}
+	if req.StaleThresholdDays <= 0 {
+		req.StaleThresholdDays = 30
+	}
+	defaultSettings = req
+	writeJSON(w, http.StatusOK, defaultSettings)
 }
 
 // UpdateScoreWeights handles PUT /api/v1/admin/score-weights.

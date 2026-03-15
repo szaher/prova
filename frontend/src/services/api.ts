@@ -1,5 +1,7 @@
 import type {
   AuthUser,
+  User,
+  UsersListResponse,
   CreateExperimentRequest,
   UpdateExperimentRequest,
   ExperimentListParams,
@@ -25,6 +27,22 @@ import type {
   UserRole,
   ScoreWeight,
   UpdateScoreWeightsRequest,
+  Comment,
+  CommentsListResponse,
+  CreateCommentRequest,
+  NotificationPreference,
+  NotificationConfig,
+  MVPFeatureItem,
+  MVPListResponse,
+  CreateMVPItemRequest,
+  UpdateMVPItemRequest,
+  MarketAnalysis,
+  GTMStrategy,
+  ROIProjection,
+  CompetitiveEntry,
+  CompetitiveListResponse,
+  RiskEntry,
+  RiskListResponse,
 } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
@@ -213,14 +231,153 @@ export const authApi = {
   logout: () => request<void>('/api/v1/auth/logout', { method: 'POST' }),
 };
 
+// Comments endpoints
+export const commentsApi = {
+  list: (experimentId: string, page = 1, perPage = 20) =>
+    request<CommentsListResponse>(
+      `/api/v1/experiments/${experimentId}/comments?page=${page}&per_page=${perPage}`
+    ),
+
+  create: (experimentId: string, data: CreateCommentRequest) =>
+    request<Comment>(`/api/v1/experiments/${experimentId}/comments`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  remove: (experimentId: string, commentId: string) =>
+    request<void>(`/api/v1/experiments/${experimentId}/comments/${commentId}`, {
+      method: 'DELETE',
+    }),
+};
+
+// Notification endpoints
+export const notificationsApi = {
+  getPreferences: () =>
+    request<NotificationPreference[]>('/api/v1/notifications/preferences'),
+
+  updatePreferences: (prefs: NotificationPreference[]) =>
+    request<void>('/api/v1/notifications/preferences', {
+      method: 'PUT',
+      body: JSON.stringify(prefs),
+    }),
+
+  getAdminConfig: () =>
+    request<NotificationConfig>('/api/v1/admin/notifications/config'),
+
+  updateAdminConfig: (config: NotificationConfig) =>
+    request<void>('/api/v1/admin/notifications/config', {
+      method: 'PUT',
+      body: JSON.stringify(config),
+    }),
+};
+
+// MVP endpoints
+export const mvpApi = {
+  list: (experimentId: string) =>
+    request<MVPListResponse>(`/api/v1/experiments/${experimentId}/mvp-items`),
+
+  create: (experimentId: string, data: CreateMVPItemRequest) =>
+    request<MVPFeatureItem>(`/api/v1/experiments/${experimentId}/mvp-items`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  update: (experimentId: string, itemId: string, data: UpdateMVPItemRequest) =>
+    request<MVPFeatureItem>(`/api/v1/experiments/${experimentId}/mvp-items/${itemId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
+  remove: (experimentId: string, itemId: string) =>
+    request<void>(`/api/v1/experiments/${experimentId}/mvp-items/${itemId}`, {
+      method: 'DELETE',
+    }),
+};
+
+// Business Analysis endpoints
+export const businessApi = {
+  getMarketAnalysis: (experimentId: string) =>
+    request<MarketAnalysis>(`/api/v1/experiments/${experimentId}/business/market`),
+
+  upsertMarketAnalysis: (experimentId: string, data: Partial<MarketAnalysis>) =>
+    request<MarketAnalysis>(`/api/v1/experiments/${experimentId}/business/market`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  getGTMStrategy: (experimentId: string) =>
+    request<GTMStrategy>(`/api/v1/experiments/${experimentId}/business/gtm`),
+
+  upsertGTMStrategy: (experimentId: string, data: Partial<GTMStrategy>) =>
+    request<GTMStrategy>(`/api/v1/experiments/${experimentId}/business/gtm`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  getROIProjection: (experimentId: string) =>
+    request<ROIProjection>(`/api/v1/experiments/${experimentId}/business/roi`),
+
+  upsertROIProjection: (experimentId: string, data: Partial<ROIProjection>) =>
+    request<ROIProjection>(`/api/v1/experiments/${experimentId}/business/roi`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  listCompetitiveEntries: (experimentId: string) =>
+    request<CompetitiveListResponse>(`/api/v1/experiments/${experimentId}/business/competitive`),
+
+  createCompetitiveEntry: (experimentId: string, data: Partial<CompetitiveEntry>) =>
+    request<CompetitiveEntry>(`/api/v1/experiments/${experimentId}/business/competitive`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  updateCompetitiveEntry: (experimentId: string, entryId: string, data: Partial<CompetitiveEntry>) =>
+    request<CompetitiveEntry>(`/api/v1/experiments/${experimentId}/business/competitive/${entryId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
+  deleteCompetitiveEntry: (experimentId: string, entryId: string) =>
+    request<void>(`/api/v1/experiments/${experimentId}/business/competitive/${entryId}`, {
+      method: 'DELETE',
+    }),
+
+  listRiskEntries: (experimentId: string) =>
+    request<RiskListResponse>(`/api/v1/experiments/${experimentId}/business/risks`),
+
+  createRiskEntry: (experimentId: string, data: Partial<RiskEntry>) =>
+    request<RiskEntry>(`/api/v1/experiments/${experimentId}/business/risks`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  updateRiskEntry: (experimentId: string, entryId: string, data: Partial<RiskEntry>) =>
+    request<RiskEntry>(`/api/v1/experiments/${experimentId}/business/risks/${entryId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
+  deleteRiskEntry: (experimentId: string, entryId: string) =>
+    request<void>(`/api/v1/experiments/${experimentId}/business/risks/${entryId}`, {
+      method: 'DELETE',
+    }),
+};
+
 // Admin endpoints
 export const adminApi = {
-  listUsers: () => request<AuthUser[]>('/api/v1/admin/users'),
+  listUsers: () => request<UsersListResponse>('/api/v1/admin/users'),
 
   updateUserRole: (subjectId: string, role: UserRole) =>
-    request<AuthUser>(`/api/v1/admin/users/${subjectId}/role`, {
-      method: 'PATCH',
+    request<User>(`/api/v1/admin/users/${subjectId}/role`, {
+      method: 'PUT',
       body: JSON.stringify({ role }),
+    }),
+
+  updateUserActive: (subjectId: string, isActive: boolean) =>
+    request<User>(`/api/v1/admin/users/${subjectId}/active`, {
+      method: 'PUT',
+      body: JSON.stringify({ is_active: isActive }),
     }),
 
   getScoreWeights: () => request<ScoreWeight[]>('/api/v1/admin/score-weights'),

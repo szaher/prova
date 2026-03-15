@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
+import { Form, Input, Button, Card, Row, Col } from 'antd';
 import type { CreateExperimentRequest } from '../../types';
+
+const { TextArea } = Input;
 
 interface ExperimentFormProps {
   onSubmit: (data: CreateExperimentRequest) => void;
@@ -99,9 +102,7 @@ export const ExperimentForm: React.FC<ExperimentFormProps> = ({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
+  const handleSubmit = () => {
     if (!validateForm()) {
       return;
     }
@@ -116,307 +117,153 @@ export const ExperimentForm: React.FC<ExperimentFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit} style={styles.form}>
-      <div style={styles.section}>
-        <h2 style={styles.sectionTitle}>Basic Information</h2>
-
-        <div style={styles.field}>
-          <label htmlFor="title" style={styles.label}>
-            Title <span style={styles.required}>*</span>
-          </label>
-          <input
-            type="text"
-            id="title"
+    <Form layout="vertical" onFinish={handleSubmit} style={{ maxWidth: 800 }}>
+      <Card title="Basic Information" size="small" style={{ marginBottom: 24 }}>
+        <Form.Item
+          label="Title"
+          required
+          validateStatus={errors.title ? 'error' : undefined}
+          help={errors.title}
+        >
+          <Input
             name="title"
             value={formData.title}
             onChange={handleInputChange}
             onBlur={handleTitleBlur}
             disabled={isLoading}
-            style={{
-              ...styles.input,
-              ...(errors.title ? styles.inputError : {}),
-            }}
           />
-          {errors.title && <span style={styles.error}>{errors.title}</span>}
-        </div>
+        </Form.Item>
 
-        <div style={styles.field}>
-          <label htmlFor="problem_statement" style={styles.label}>
-            Problem Statement <span style={styles.required}>*</span>
-          </label>
-          <textarea
-            id="problem_statement"
+        <Form.Item
+          label="Problem Statement"
+          required
+          validateStatus={errors.problem_statement ? 'error' : undefined}
+          help={errors.problem_statement}
+        >
+          <TextArea
             name="problem_statement"
             value={formData.problem_statement}
             onChange={handleInputChange}
             onBlur={handleProblemStatementBlur}
             disabled={isLoading}
             rows={4}
-            style={{
-              ...styles.textarea,
-              ...(errors.problem_statement ? styles.inputError : {}),
-            }}
           />
-          {errors.problem_statement && (
-            <span style={styles.error}>{errors.problem_statement}</span>
-          )}
-        </div>
+        </Form.Item>
 
-        <div style={styles.field}>
-          <label htmlFor="team" style={styles.label}>
-            Team <span style={styles.required}>*</span>
-          </label>
-          <input
-            type="text"
-            id="team"
+        <Form.Item
+          label="Team"
+          required
+          validateStatus={errors.team ? 'error' : undefined}
+          help={errors.team}
+        >
+          <Input
             name="team"
             value={formData.team}
             onChange={handleInputChange}
             disabled={isLoading}
-            style={{
-              ...styles.input,
-              ...(errors.team ? styles.inputError : {}),
-            }}
           />
-          {errors.team && <span style={styles.error}>{errors.team}</span>}
-        </div>
+        </Form.Item>
 
-        <div style={styles.field}>
-          <label htmlFor="intended_review_date" style={styles.label}>
-            Intended Review Date
-          </label>
-          <input
+        <Form.Item label="Intended Review Date">
+          <Input
             type="date"
-            id="intended_review_date"
             name="intended_review_date"
             value={formData.intended_review_date}
             onChange={handleInputChange}
             disabled={isLoading}
-            style={styles.input}
           />
-        </div>
-      </div>
+        </Form.Item>
+      </Card>
 
-      <div style={styles.section}>
-        <h2 style={styles.sectionTitle}>Hypothesis</h2>
-
-        <div style={styles.field}>
-          <label htmlFor="statement" style={styles.label}>
-            Statement
-          </label>
-          <textarea
-            id="statement"
+      <Card title="Hypothesis" size="small" style={{ marginBottom: 24 }}>
+        <Form.Item label="Statement">
+          <TextArea
             name="statement"
             value={formData.hypothesis.statement}
             onChange={handleHypothesisChange}
             disabled={isLoading}
             rows={3}
-            style={styles.textarea}
           />
-        </div>
+        </Form.Item>
 
-        <div style={styles.field}>
-          <label htmlFor="success_criteria" style={styles.label}>
-            Success Criteria
-          </label>
-          <textarea
-            id="success_criteria"
+        <Form.Item label="Success Criteria">
+          <TextArea
             name="success_criteria"
             value={formData.hypothesis.success_criteria}
             onChange={handleHypothesisChange}
             disabled={isLoading}
             rows={3}
-            style={styles.textarea}
           />
-        </div>
+        </Form.Item>
 
-        <div style={styles.field}>
-          <label htmlFor="failure_criteria" style={styles.label}>
-            Failure Criteria
-          </label>
-          <textarea
-            id="failure_criteria"
+        <Form.Item label="Failure Criteria">
+          <TextArea
             name="failure_criteria"
             value={formData.hypothesis.failure_criteria}
             onChange={handleHypothesisChange}
             disabled={isLoading}
             rows={3}
-            style={styles.textarea}
           />
-        </div>
-      </div>
+        </Form.Item>
+      </Card>
 
-      <div style={styles.section}>
-        <h2 style={styles.sectionTitle}>Initial Metric (Optional)</h2>
-
-        <div style={styles.field}>
-          <label htmlFor="metric_name" style={styles.label}>
-            Name
-          </label>
-          <input
-            type="text"
-            id="metric_name"
+      <Card title="Initial Metric (Optional)" size="small" style={{ marginBottom: 24 }}>
+        <Form.Item label="Name">
+          <Input
             name="name"
             value={initialMetric.name}
             onChange={handleInitialMetricChange}
             disabled={isLoading}
-            style={styles.input}
           />
-        </div>
+        </Form.Item>
 
-        <div style={styles.field}>
-          <label htmlFor="metric_unit" style={styles.label}>
-            Unit
-          </label>
-          <input
-            type="text"
-            id="metric_unit"
+        <Form.Item label="Unit">
+          <Input
             name="unit"
             value={initialMetric.unit}
             onChange={handleInitialMetricChange}
             disabled={isLoading}
-            style={styles.input}
           />
-        </div>
+        </Form.Item>
 
-        <div style={styles.fieldRow}>
-          <div style={styles.field}>
-            <label htmlFor="baseline_value" style={styles.label}>
-              Baseline Value
-            </label>
-            <input
-              type="number"
-              id="baseline_value"
-              name="baseline_value"
-              value={initialMetric.baseline_value}
-              onChange={handleInitialMetricChange}
-              disabled={isLoading}
-              step="any"
-              style={styles.input}
-            />
-          </div>
+        <Row gutter={16}>
+          <Col xs={24} sm={12}>
+            <Form.Item label="Baseline Value">
+              <Input
+                type="number"
+                name="baseline_value"
+                value={initialMetric.baseline_value}
+                onChange={handleInitialMetricChange}
+                disabled={isLoading}
+                step="any"
+              />
+            </Form.Item>
+          </Col>
+          <Col xs={24} sm={12}>
+            <Form.Item label="Target Value">
+              <Input
+                type="number"
+                name="target_value"
+                value={initialMetric.target_value}
+                onChange={handleInitialMetricChange}
+                disabled={isLoading}
+                step="any"
+              />
+            </Form.Item>
+          </Col>
+        </Row>
+      </Card>
 
-          <div style={styles.field}>
-            <label htmlFor="target_value" style={styles.label}>
-              Target Value
-            </label>
-            <input
-              type="number"
-              id="target_value"
-              name="target_value"
-              value={initialMetric.target_value}
-              onChange={handleInitialMetricChange}
-              disabled={isLoading}
-              step="any"
-              style={styles.input}
-            />
-          </div>
-        </div>
-      </div>
-
-      <div style={styles.actions}>
-        <button
-          type="submit"
-          disabled={isLoading}
-          style={{
-            ...styles.button,
-            ...styles.submitButton,
-            ...(isLoading ? styles.buttonDisabled : {}),
-          }}
+      <Row justify="end">
+        <Button
+          type="primary"
+          htmlType="submit"
+          loading={isLoading}
+          size="large"
         >
           {isLoading ? 'Creating...' : 'Create Experiment'}
-        </button>
-      </div>
-    </form>
+        </Button>
+      </Row>
+    </Form>
   );
-};
-
-const styles: Record<string, React.CSSProperties> = {
-  form: {
-    maxWidth: '800px',
-    margin: '0 auto',
-    padding: '20px',
-  },
-  section: {
-    marginBottom: '32px',
-    padding: '20px',
-    backgroundColor: '#f9f9f9',
-    borderRadius: '8px',
-    border: '1px solid #e0e0e0',
-  },
-  sectionTitle: {
-    fontSize: '20px',
-    fontWeight: '600',
-    marginBottom: '16px',
-    marginTop: '0',
-    color: '#333',
-  },
-  field: {
-    marginBottom: '16px',
-    flex: '1',
-  },
-  fieldRow: {
-    display: 'flex',
-    gap: '16px',
-  },
-  label: {
-    display: 'block',
-    marginBottom: '6px',
-    fontWeight: '500',
-    fontSize: '14px',
-    color: '#555',
-  },
-  required: {
-    color: '#d32f2f',
-  },
-  input: {
-    width: '100%',
-    padding: '10px 12px',
-    fontSize: '14px',
-    border: '1px solid #ccc',
-    borderRadius: '4px',
-    boxSizing: 'border-box',
-    fontFamily: 'inherit',
-  },
-  textarea: {
-    width: '100%',
-    padding: '10px 12px',
-    fontSize: '14px',
-    border: '1px solid #ccc',
-    borderRadius: '4px',
-    boxSizing: 'border-box',
-    fontFamily: 'inherit',
-    resize: 'vertical',
-  },
-  inputError: {
-    borderColor: '#d32f2f',
-  },
-  error: {
-    display: 'block',
-    marginTop: '4px',
-    fontSize: '13px',
-    color: '#d32f2f',
-  },
-  actions: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    marginTop: '24px',
-  },
-  button: {
-    padding: '12px 24px',
-    fontSize: '16px',
-    fontWeight: '500',
-    borderRadius: '4px',
-    border: 'none',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s',
-  },
-  submitButton: {
-    backgroundColor: '#1976d2',
-    color: 'white',
-  },
-  buttonDisabled: {
-    backgroundColor: '#999',
-    cursor: 'not-allowed',
-  },
 };

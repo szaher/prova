@@ -5,7 +5,11 @@ export type ArtifactType = 'document' | 'demo' | 'repository' | 'dashboard' | 'r
 export type DecisionType = 'stop' | 'continue' | 'standardize' | 'productize';
 export type ScoreDimension = 'impact' | 'feasibility' | 'evidence_strength' | 'strategic_alignment' | 'cost_efficiency';
 export type WebhookSourceType = 'github' | 'jira';
-export type HistoryEntryType = 'status_change' | 'owner_change' | 'decision' | 'metric_update' | 'spend_added' | 'artifact_added' | 'webhook_update' | 'reopen';
+export type HistoryEntryType = 'status_change' | 'owner_change' | 'decision' | 'metric_update' | 'spend_added' | 'artifact_added' | 'webhook_update' | 'reopen' | 'comment' | 'comment_reply' | 'mvp_item_added' | 'mvp_item_completed';
+export type MVPPriority = 'must_have' | 'should_have' | 'nice_to_have';
+export type RiskCategory = 'technical' | 'market' | 'regulatory' | 'operational';
+export type NotificationChannel = 'email' | 'slack' | 'digest';
+export type NotificationEventType = 'status_change' | 'decision' | 'comment' | 'metric_update' | 'ownership_change' | 'stale_warning';
 export type UserRole = 'admin' | 'editor' | 'viewer';
 
 // Domain entities
@@ -117,8 +121,8 @@ export interface HistoryEntry {
   id: string;
   experiment_id: string;
   entry_type: HistoryEntryType;
-  previous_value?: string;
-  new_value: string;
+  previous_value?: unknown;
+  new_value: unknown;
   changed_by: string;
   rationale?: string;
   created_at: string;
@@ -128,6 +132,18 @@ export interface AuthUser {
   subject_id: string;
   display_name: string;
   role: UserRole;
+}
+
+export interface User {
+  id: string;
+  subject_id: string;
+  display_name: string;
+  email: string;
+  role: UserRole;
+  is_active: boolean;
+  last_login_at?: string;
+  created_at: string;
+  updated_at: string;
 }
 
 // API request/response types
@@ -297,9 +313,197 @@ export interface UpdateUserRoleRequest {
   role: UserRole;
 }
 
+export interface UpdateUserActiveRequest {
+  is_active: boolean;
+}
+
+export interface UsersListResponse {
+  users: User[];
+}
+
 export interface UpdateScoreWeightsRequest {
   weights: Array<{
     dimension: ScoreDimension;
     weight: number;
   }>;
+}
+
+// Comments
+export interface Comment {
+  id: string;
+  experiment_id: string;
+  author_id: string;
+  author_name: string;
+  parent_id?: string;
+  content: string;
+  is_deleted: boolean;
+  replies?: Comment[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateCommentRequest {
+  content: string;
+  parent_id?: string;
+}
+
+export interface CommentsListResponse {
+  comments: Comment[];
+  total: number;
+  page: number;
+  per_page: number;
+}
+
+// Notification Preferences
+export interface NotificationPreference {
+  id: string;
+  user_id: string;
+  channel: NotificationChannel;
+  event_type: NotificationEventType;
+  enabled: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NotificationConfig {
+  email_enabled: boolean;
+  slack_enabled: boolean;
+  digest_schedule: string;
+}
+
+// MVP Feature Items
+export interface MVPFeatureItem {
+  id: string;
+  experiment_id: string;
+  name: string;
+  description: string;
+  priority: MVPPriority;
+  acceptance_criteria: string;
+  is_completed: boolean;
+  is_in_scope: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MVPSummary {
+  total: number;
+  must_have: number;
+  should_have: number;
+  nice_to_have: number;
+  completed: number;
+  out_of_scope: number;
+  completion_percentage: number;
+}
+
+export interface MVPListResponse {
+  items: MVPFeatureItem[];
+  summary: MVPSummary;
+}
+
+export interface CreateMVPItemRequest {
+  name: string;
+  description?: string;
+  priority: MVPPriority;
+  acceptance_criteria?: string;
+  is_in_scope: boolean;
+  sort_order?: number;
+}
+
+export interface UpdateMVPItemRequest {
+  name?: string;
+  description?: string;
+  priority?: MVPPriority;
+  acceptance_criteria?: string;
+  is_completed?: boolean;
+  is_in_scope?: boolean;
+  sort_order?: number;
+}
+
+// Business Analysis
+export interface MarketAnalysis {
+  id: string;
+  experiment_id: string;
+  tam_value?: number;
+  tam_source?: string;
+  tam_confidence?: string;
+  sam_value?: number;
+  sam_source?: string;
+  sam_confidence?: string;
+  som_value?: number;
+  som_source?: string;
+  som_confidence?: string;
+  currency: string;
+  assessed_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GTMStrategy {
+  id: string;
+  experiment_id: string;
+  target_audience?: string;
+  value_proposition?: string;
+  channels?: string[];
+  pricing_model?: string;
+  key_partnerships?: string[];
+  launch_timeline_start?: string;
+  launch_timeline_end?: string;
+  readiness_level: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ROIProjection {
+  id: string;
+  experiment_id: string;
+  costs: Record<string, number>;
+  benefits: Record<string, number>;
+  payback_period_months?: number;
+  discount_rate?: number;
+  npv?: number;
+  currency: string;
+  projection_date?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CompetitiveEntry {
+  id: string;
+  experiment_id: string;
+  competitor_name: string;
+  description?: string;
+  feature_scores: Record<string, number>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RiskEntry {
+  id: string;
+  experiment_id: string;
+  category: RiskCategory;
+  description: string;
+  likelihood: number;
+  impact: number;
+  risk_score: number;
+  mitigation?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RiskSummary {
+  total: number;
+  critical: number;
+  high: number;
+  medium: number;
+  low: number;
+}
+
+export interface RiskListResponse {
+  entries: RiskEntry[];
+  summary: RiskSummary;
+}
+
+export interface CompetitiveListResponse {
+  entries: CompetitiveEntry[];
 }

@@ -7,10 +7,11 @@ services:
       POSTGRES_PASSWORD: localdev
       POSTGRES_DB: aiexphub
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
+      - ./seed.sql:/seed/seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U aiexphub -d aiexphub"]
       interval: 5s
@@ -26,7 +27,7 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "8080:8080"
+      - "8081:8080"
     environment:
       DATABASE_URL: "postgres://aiexphub:localdev@db:5432/aiexphub?sslmode=disable"
       DEV_MODE: "true"
@@ -34,7 +35,18 @@ services:
       STATIC_DIR: "/app/static"
       PORT: "8080"
       LOG_LEVEL: "debug"
-      CORS_ORIGINS: "http://localhost:8080"
+      CORS_ORIGINS: "http://localhost:8081"
+      # Slack notifications (optional)
+      SLACK_TOKEN: "${SLACK_TOKEN:-}"
+      SLACK_DEFAULT_CHANNEL: "${SLACK_DEFAULT_CHANNEL:-#ai-experiments}"
+      # SMTP notifications (optional)
+      SMTP_HOST: "${SMTP_HOST:-}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USER: "${SMTP_USER:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      SMTP_FROM: "${SMTP_FROM:-}"
+      # Digest scheduler
+      DIGEST_SCHEDULE: "${DIGEST_SCHEDULE:-0 9 * * *}"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/healthz"]
       interval: 10s

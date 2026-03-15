@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Typography, Card, Alert, Row, Col } from 'antd';
 import { RequireAuth } from '../hooks/useAuth';
 import { experimentsApi } from '../services/api';
 import { ExperimentForm } from '../components/ExperimentForm';
 import { DuplicateWarning } from '../components/ExperimentForm/DuplicateWarning';
 import type { CreateExperimentRequest } from '../types';
+
+const { Title } = Typography;
 
 interface SimilarExperiment {
   id: string;
@@ -61,60 +64,42 @@ function NewExperimentPage() {
 
   return (
     <RequireAuth minRole="editor">
-      <div style={styles.container}>
-        <div style={styles.content}>
-          <h1 style={styles.title}>Register New Experiment</h1>
+      <Row justify="center" style={{ padding: '32px 16px' }}>
+        <Col xs={24} sm={24} md={20} lg={16} xl={14}>
+          <Card>
+            <Title level={2} style={{ marginBottom: 24 }}>
+              Register New Experiment
+            </Title>
 
-          {error && (
-            <div style={styles.errorBanner}>
-              <strong>Error:</strong> {error}
-            </div>
-          )}
+            {error && (
+              <Alert
+                message="Error"
+                description={error}
+                type="error"
+                showIcon
+                closable
+                onClose={() => setError(null)}
+                style={{ marginBottom: 24 }}
+              />
+            )}
 
-          <ExperimentForm
-            onSubmit={(data) => handleSubmit(data, false)}
-            isLoading={isSubmitting}
-          />
-
-          {showDuplicateWarning && (
-            <DuplicateWarning
-              duplicates={duplicates}
-              onConfirm={handleDuplicateConfirm}
-              onCancel={handleDuplicateCancel}
+            <ExperimentForm
+              onSubmit={(data) => handleSubmit(data, false)}
+              isLoading={isSubmitting}
             />
-          )}
-        </div>
-      </div>
+
+            {showDuplicateWarning && (
+              <DuplicateWarning
+                duplicates={duplicates}
+                onConfirm={handleDuplicateConfirm}
+                onCancel={handleDuplicateCancel}
+              />
+            )}
+          </Card>
+        </Col>
+      </Row>
     </RequireAuth>
   );
 }
-
-const styles = {
-  container: {
-    padding: '2rem 1rem',
-  },
-  content: {
-    maxWidth: '800px',
-    margin: '0 auto',
-    backgroundColor: 'white',
-    borderRadius: '8px',
-    padding: '2rem',
-    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
-  },
-  title: {
-    fontSize: '2rem',
-    fontWeight: 'bold',
-    marginBottom: '2rem',
-    color: '#333',
-  },
-  errorBanner: {
-    backgroundColor: '#fee',
-    border: '1px solid #fcc',
-    borderRadius: '4px',
-    padding: '1rem',
-    marginBottom: '1.5rem',
-    color: '#c33',
-  },
-} as const;
 
 export default NewExperimentPage;

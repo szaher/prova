@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Typography, Skeleton, Result, Row, Col } from 'antd';
 import { portfolioApi, experimentsApi } from '../services/api';
 import { DashboardKPIs } from '../components/DashboardKPIs';
 import { PortfolioTable } from '../components/PortfolioTable';
 import type { ExperimentStatus, ReviewState } from '../types';
+
+const { Title, Text } = Typography;
 
 export function Portfolio() {
   // Read initial state from URL
@@ -92,55 +95,47 @@ export function Portfolio() {
 
   if (isLoading) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100vh',
-          fontSize: '1.25rem',
-          color: '#666',
-        }}
-      >
-        Loading...
+      <div style={{ padding: 32, maxWidth: 1400, margin: '0 auto' }}>
+        <Skeleton active paragraph={{ rows: 1 }} style={{ marginBottom: 24 }} />
+        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <Col xs={24} sm={12} md={8} lg={4} key={i}>
+              <Skeleton.Button active block style={{ height: 80 }} />
+            </Col>
+          ))}
+        </Row>
+        <Skeleton active paragraph={{ rows: 8 }} />
       </div>
     );
   }
 
   if (!summaryData || !experimentsData) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '100vh',
-          fontSize: '1.25rem',
-          color: '#666',
-        }}
-      >
-        Error loading data
-      </div>
+      <Result
+        status="error"
+        title="Error loading data"
+        subTitle="Failed to load portfolio data. Please try again."
+      />
     );
   }
 
   return (
-    <div style={{ padding: '2rem', maxWidth: '1400px', margin: '0 auto' }}>
-      <div style={{ marginBottom: '2rem' }}>
-        <h1 style={{ fontSize: '2rem', fontWeight: 700, color: '#111827', marginBottom: '0.5rem' }}>
+    <div style={{ padding: 32, maxWidth: 1400, margin: '0 auto' }}>
+      <div style={{ marginBottom: 24 }}>
+        <Title level={2} style={{ marginBottom: 4 }}>
           AI Experiment Portfolio
-        </h1>
-        <p style={{ fontSize: '0.875rem', color: '#6b7280' }}>
+        </Title>
+        <Text type="secondary">
           Last updated: {new Date(summaryData.generated_at).toLocaleString()}
-        </p>
+        </Text>
       </div>
 
       <DashboardKPIs kpis={summaryData.kpis} />
 
-      <div style={{ marginTop: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', fontWeight: 600, color: '#111827', marginBottom: '1rem' }}>
+      <div style={{ marginTop: 24 }}>
+        <Title level={3} style={{ marginBottom: 16 }}>
           All Experiments
-        </h2>
+        </Title>
         <PortfolioTable
           experiments={experimentsData.experiments}
           filters={filters}

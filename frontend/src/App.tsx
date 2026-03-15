@@ -1,11 +1,16 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ConfigProvider, App as AntdApp, Layout } from 'antd';
+import 'antd/dist/reset.css';
+import theme from './theme/antd-theme';
 import { AuthProvider, RequireAuth } from './hooks/useAuth';
 import { NavBar } from './components/NavBar';
 import NewExperimentPage from './pages/NewExperiment';
 import { Portfolio } from './pages/Portfolio';
 import { ExperimentDetailPage } from './pages/ExperimentDetail';
 import { ReviewSummaryPage } from './pages/ReviewSummary';
+import AdminUsers from './pages/AdminUsers';
+import { NotificationSettingsPage } from './pages/NotificationSettings';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -20,56 +25,78 @@ function AppLayout() {
   const location = useLocation();
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#f5f5f5' }}>
+    <Layout style={{ minHeight: '100vh' }}>
       <NavBar currentPath={location.pathname} />
-      <Routes>
-        <Route path="/" element={<Navigate to="/portfolio" replace />} />
-        <Route
-          path="/portfolio"
-          element={
-            <RequireAuth minRole="viewer">
-              <Portfolio />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/experiments/new"
-          element={
-            <RequireAuth minRole="editor">
-              <NewExperimentPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/experiments/:experimentId"
-          element={
-            <RequireAuth minRole="viewer">
-              <ExperimentDetailPage />
-            </RequireAuth>
-          }
-        />
-        <Route
-          path="/review"
-          element={
-            <RequireAuth minRole="viewer">
-              <ReviewSummaryPage />
-            </RequireAuth>
-          }
-        />
-      </Routes>
-    </div>
+      <Layout.Content>
+        <Routes>
+          <Route path="/" element={<Navigate to="/portfolio" replace />} />
+          <Route
+            path="/portfolio"
+            element={
+              <RequireAuth minRole="viewer">
+                <Portfolio />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/experiments/new"
+            element={
+              <RequireAuth minRole="editor">
+                <NewExperimentPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/experiments/:experimentId"
+            element={
+              <RequireAuth minRole="viewer">
+                <ExperimentDetailPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/review"
+            element={
+              <RequireAuth minRole="viewer">
+                <ReviewSummaryPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <RequireAuth minRole="admin">
+                <AdminUsers />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/settings/notifications"
+            element={
+              <RequireAuth minRole="viewer">
+                <NotificationSettingsPage />
+              </RequireAuth>
+            }
+          />
+        </Routes>
+      </Layout.Content>
+    </Layout>
   );
 }
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <AppLayout />
-        </BrowserRouter>
-      </AuthProvider>
-    </QueryClientProvider>
+    <ConfigProvider theme={theme}>
+      <AntdApp>
+        <QueryClientProvider client={queryClient}>
+          <AuthProvider>
+            <BrowserRouter>
+              <AppLayout />
+            </BrowserRouter>
+          </AuthProvider>
+        </QueryClientProvider>
+      </AntdApp>
+    </ConfigProvider>
   );
 }
 

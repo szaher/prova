@@ -32,12 +32,15 @@ func (u UserRole) IsValid() bool {
 
 // User represents a user in the system
 type User struct {
-	ID          uuid.UUID `json:"id"`
-	SubjectID   string    `json:"subject_id"`
-	DisplayName string    `json:"display_name"`
-	Role        UserRole  `json:"role"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID          uuid.UUID  `json:"id"`
+	SubjectID   string     `json:"subject_id"`
+	DisplayName string     `json:"display_name"`
+	Email       string     `json:"email"`
+	Role        UserRole   `json:"role"`
+	IsActive    bool       `json:"is_active"`
+	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
+	CreatedAt   time.Time  `json:"created_at"`
+	UpdatedAt   time.Time  `json:"updated_at"`
 }
 
 // HasPermission checks if the user has the required permission level
