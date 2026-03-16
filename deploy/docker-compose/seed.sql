@@ -577,4 +577,30 @@ FROM idea_comments c
 WHERE c.author_id = 'priya-patel' AND c.idea_id = 'b0000001-0000-0000-0000-000000000001'
 LIMIT 1;
 
+-- ============================================================
+-- ACTIVITY EVENTS (Timeline seed data)
+-- Sample events for demo/development purposes
+-- ============================================================
+INSERT INTO activity_events (id, event_type, entity_type, entity_id, entity_title, actor_id, actor_name, summary, metadata, created_at) VALUES
+  (gen_random_uuid(), 'experiment_created', 'experiment', 'a0000001-0000-0000-0000-000000000001', 'LLM-Powered Customer Support Agent', 'sarah-chen', 'Sarah Chen', 'Created experiment "LLM-Powered Customer Support Agent"', '{}', NOW() - INTERVAL '45 days'),
+  (gen_random_uuid(), 'status_changed', 'experiment', 'a0000001-0000-0000-0000-000000000001', 'LLM-Powered Customer Support Agent', 'sarah-chen', 'Sarah Chen', 'Status changed from proposed to active', '{"from_status":"proposed","to_status":"active"}', NOW() - INTERVAL '40 days'),
+  (gen_random_uuid(), 'spend_added', 'experiment', 'a0000001-0000-0000-0000-000000000001', 'LLM-Powered Customer Support Agent', 'sarah-chen', 'Sarah Chen', 'Recorded spend: $12000.00 USD', '{"amount":12000,"currency":"USD"}', NOW() - INTERVAL '38 days'),
+  (gen_random_uuid(), 'metric_updated', 'experiment', 'a0000001-0000-0000-0000-000000000001', 'LLM-Powered Customer Support Agent', 'sarah-chen', 'Sarah Chen', 'Updated metric "Auto-Resolution Rate"', '{"metric_name":"Auto-Resolution Rate"}', NOW() - INTERVAL '30 days'),
+  (gen_random_uuid(), 'artifact_added', 'experiment', 'a0000001-0000-0000-0000-000000000001', 'LLM-Powered Customer Support Agent', 'sarah-chen', 'Sarah Chen', 'Added artifact "Architecture Design Doc"', '{"artifact_title":"Architecture Design Doc"}', NOW() - INTERVAL '35 days'),
+  (gen_random_uuid(), 'experiment_created', 'experiment', 'a0000002-0000-0000-0000-000000000002', 'Predictive Maintenance ML Pipeline', 'marcus-johnson', 'Marcus Johnson', 'Created experiment "Predictive Maintenance ML Pipeline"', '{}', NOW() - INTERVAL '60 days'),
+  (gen_random_uuid(), 'status_changed', 'experiment', 'a0000002-0000-0000-0000-000000000002', 'Predictive Maintenance ML Pipeline', 'marcus-johnson', 'Marcus Johnson', 'Status changed from proposed to active', '{"from_status":"proposed","to_status":"active"}', NOW() - INTERVAL '55 days'),
+  (gen_random_uuid(), 'decision_recorded', 'experiment', 'a0000002-0000-0000-0000-000000000002', 'Predictive Maintenance ML Pipeline', 'dev-admin', 'Dev Admin', 'Decision: continue', '{"decision_type":"continue"}', NOW() - INTERVAL '20 days'),
+  (gen_random_uuid(), 'experiment_created', 'experiment', 'a0000003-0000-0000-0000-000000000003', 'AI-Driven Code Review Assistant', 'priya-patel', 'Priya Patel', 'Created experiment "AI-Driven Code Review Assistant"', '{}', NOW() - INTERVAL '30 days'),
+  (gen_random_uuid(), 'owner_changed', 'experiment', 'a0000003-0000-0000-0000-000000000003', 'AI-Driven Code Review Assistant', 'dev-admin', 'Dev Admin', 'Owner changed from Priya Patel to Alex Rivera', '{"from_owner":"Priya Patel","to_owner":"Alex Rivera"}', NOW() - INTERVAL '25 days'),
+  (gen_random_uuid(), 'idea_submitted', 'idea', 'b0000001-0000-0000-0000-000000000001', 'ML Model Monitoring Dashboard', 'priya-patel', 'Priya Patel', 'Submitted idea "ML Model Monitoring Dashboard"', '{}', NOW() - INTERVAL '20 days'),
+  (gen_random_uuid(), 'idea_stage_transition', 'idea', 'b0000001-0000-0000-0000-000000000001', 'ML Model Monitoring Dashboard', 'dev-admin', 'Dev Admin', 'Stage transition: p1_ideation → p2_hypothesis', '{"from_stage":"p1_ideation","to_stage":"p2_hypothesis"}', NOW() - INTERVAL '12 days'),
+  (gen_random_uuid(), 'idea_submitted', 'idea', 'b0000002-0000-0000-0000-000000000002', 'Automated A/B Test Analysis', 'sarah-chen', 'Sarah Chen', 'Submitted idea "Automated A/B Test Analysis"', '{}', NOW() - INTERVAL '15 days'),
+  (gen_random_uuid(), 'idea_submitted', 'idea', 'b0000003-0000-0000-0000-000000000003', 'AI-Powered Search & Discovery', 'marcus-johnson', 'Marcus Johnson', 'Submitted idea "AI-Powered Search & Discovery"', '{}', NOW() - INTERVAL '10 days'),
+  (gen_random_uuid(), 'idea_stage_transition', 'idea', 'b0000003-0000-0000-0000-000000000003', 'AI-Powered Search & Discovery', 'dev-admin', 'Dev Admin', 'Stage transition: p1_ideation → p3_mvp (fast-track)', '{"from_stage":"p1_ideation","to_stage":"p3_mvp"}', NOW() - INTERVAL '5 days'),
+  (gen_random_uuid(), 'spend_added', 'experiment', 'a0000002-0000-0000-0000-000000000002', 'Predictive Maintenance ML Pipeline', 'marcus-johnson', 'Marcus Johnson', 'Recorded spend: $25000.00 USD', '{"amount":25000,"currency":"USD"}', NOW() - INTERVAL '15 days'),
+  (gen_random_uuid(), 'experiment_created', 'experiment', 'a0000005-0000-0000-0000-000000000005', 'Document Understanding Pipeline', 'alex-rivera', 'Alex Rivera', 'Created experiment "Document Understanding Pipeline"', '{}', NOW() - INTERVAL '10 days'),
+  (gen_random_uuid(), 'status_changed', 'experiment', 'a0000005-0000-0000-0000-000000000005', 'Document Understanding Pipeline', 'alex-rivera', 'Alex Rivera', 'Status changed from proposed to active', '{"from_status":"proposed","to_status":"active"}', NOW() - INTERVAL '8 days'),
+  (gen_random_uuid(), 'metric_updated', 'experiment', 'a0000002-0000-0000-0000-000000000002', 'Predictive Maintenance ML Pipeline', 'marcus-johnson', 'Marcus Johnson', 'Updated metric "Prediction Accuracy"', '{"metric_name":"Prediction Accuracy"}', NOW() - INTERVAL '3 days'),
+  (gen_random_uuid(), 'idea_submitted', 'idea', 'b0000005-0000-0000-0000-000000000005', 'Privacy-Preserving AI Training', 'alex-rivera', 'Alex Rivera', 'Submitted idea "Privacy-Preserving AI Training"', '{}', NOW() - INTERVAL '2 days');
+
 COMMIT;

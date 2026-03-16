@@ -61,6 +61,12 @@ import type {
   IdeaCommentsListResponse,
   CreateIdeaCommentRequest,
   PipelineSummaryResponse,
+  ActivityListParams,
+  ActivityListResponse,
+  LifecycleParams,
+  LifecycleResponse,
+  PipelineParams,
+  PipelineResponse,
 } from '../types';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
@@ -499,4 +505,52 @@ export const ideasApi = {
 
   getPipelineSummary: () =>
     request<PipelineSummaryResponse>('/api/v1/ideas/pipeline-summary'),
+};
+
+// Timeline endpoints
+export const timelineApi = {
+  listActivity: (params?: ActivityListParams) => {
+    const searchParams = new URLSearchParams();
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          searchParams.append(key, String(value));
+        }
+      });
+    }
+    const qs = searchParams.toString();
+    return request<ActivityListResponse>(
+      `/api/v1/timeline/activity${qs ? `?${qs}` : ''}`
+    );
+  },
+
+  getLifecycle: (params?: LifecycleParams) => {
+    const searchParams = new URLSearchParams();
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          searchParams.append(key, String(value));
+        }
+      });
+    }
+    const qs = searchParams.toString();
+    return request<LifecycleResponse>(
+      `/api/v1/timeline/lifecycle${qs ? `?${qs}` : ''}`
+    );
+  },
+
+  getPipeline: (params?: PipelineParams) => {
+    const searchParams = new URLSearchParams();
+    if (params) {
+      Object.entries(params).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          searchParams.append(key, String(value));
+        }
+      });
+    }
+    const qs = searchParams.toString();
+    return request<PipelineResponse>(
+      `/api/v1/timeline/pipeline${qs ? `?${qs}` : ''}`
+    );
+  },
 };

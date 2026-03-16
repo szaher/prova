@@ -38,6 +38,7 @@ type RouterConfig struct {
 	MVP           *handlers.MVPHandler
 	Business      *handlers.BusinessHandler
 	Ideas         *handlers.IdeaHandler
+	Timeline      *handlers.TimelineHandler
 }
 
 func NewRouter(cfg RouterConfig) chi.Router {
@@ -172,6 +173,13 @@ func NewRouter(cfg RouterConfig) chi.Router {
 		r.Route("/api/v1/portfolio", func(r chi.Router) {
 			r.With(middleware.RequireViewer()).Get("/summary", cfg.Portfolio.Summary)
 			r.With(middleware.RequireViewer()).Get("/review-export", cfg.Portfolio.ReviewExport)
+		})
+
+		// Timeline
+		r.Route("/api/v1/timeline", func(r chi.Router) {
+			r.With(middleware.RequireViewer()).Get("/activity", cfg.Timeline.ListActivity)
+			r.With(middleware.RequireViewer()).Get("/lifecycle", cfg.Timeline.GetLifecycle)
+			r.With(middleware.RequireViewer()).Get("/pipeline", cfg.Timeline.GetPipeline)
 		})
 
 		// Notifications

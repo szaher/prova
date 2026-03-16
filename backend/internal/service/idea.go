@@ -64,12 +64,18 @@ type ExperimentCreator interface {
 
 // IdeaService handles idea business logic.
 type IdeaService struct {
-	ideas       IdeaStore
-	votes       IdeaVoteStore
-	categories  IdeaCategoryStore
-	transitions IdeaStageTransitionStore
-	comments    IdeaCommentStore
-	experiments ExperimentCreator
+	ideas          IdeaStore
+	votes          IdeaVoteStore
+	categories     IdeaCategoryStore
+	transitions    IdeaStageTransitionStore
+	comments       IdeaCommentStore
+	experiments    ExperimentCreator
+	activityWriter *ActivityWriter
+}
+
+// SetActivityWriter sets the optional activity writer for timeline events.
+func (s *IdeaService) SetActivityWriter(w *ActivityWriter) {
+	s.activityWriter = w
 }
 
 // NewIdeaService creates a new idea service.
@@ -121,6 +127,11 @@ func (s *IdeaService) Create(ctx context.Context, title, problemDescription, pro
 
 	if err := s.ideas.Create(ctx, idea); err != nil {
 		return nil, fmt.Errorf("failed to create idea: %w", err)
+	}
+
+	// Record activity event
+	if s.activityWriter != nil {
+		s.activityWriter.RecordIdeaSubmitted(ctx, idea, submitterName)
 	}
 
 	return idea, nil
@@ -299,6 +310,11 @@ func (s *IdeaService) AdvanceStage(ctx context.Context, ideaID uuid.UUID, ration
 		_ = err
 	}
 
+	// Record activity event
+	if s.activityWriter != nil {
+		s.activityWriter.RecordIdeaStageTransition(ctx, ideaID, idea.Title, string(fromStage), string(nextStage), actorID, actorName)
+	}
+
 	return s.ideas.GetByID(ctx, ideaID, actorID)
 }
 
@@ -342,6 +358,11 @@ func (s *IdeaService) RegressStage(ctx context.Context, ideaID uuid.UUID, target
 	}
 	if err := s.transitions.Create(ctx, transition); err != nil {
 		_ = err
+	}
+
+	// Record activity event
+	if s.activityWriter != nil {
+		s.activityWriter.RecordIdeaStageTransition(ctx, ideaID, idea.Title, string(fromStage), string(targetStage), actorID, actorName)
 	}
 
 	return s.ideas.GetByID(ctx, ideaID, actorID)
@@ -411,6 +432,11 @@ func (s *IdeaService) FastTrack(ctx context.Context, ideaID uuid.UUID, targetSta
 	}
 	if err := s.transitions.Create(ctx, transition); err != nil {
 		_ = err
+	}
+
+	// Record activity event
+	if s.activityWriter != nil {
+		s.activityWriter.RecordIdeaStageTransition(ctx, ideaID, idea.Title, string(fromStage), string(targetStage), actorID, actorName)
 	}
 
 	return s.ideas.GetByID(ctx, ideaID, actorID)

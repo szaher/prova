@@ -13,6 +13,7 @@ import AdminUsers from './pages/AdminUsers';
 import { NotificationSettingsPage } from './pages/NotificationSettings';
 import { IdeasListPage } from './pages/IdeasList';
 import { IdeaDetailPage } from './pages/IdeaDetail';
+import { TimelinePage } from './pages/Timeline';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -69,6 +70,14 @@ function AppLayout() {
             element={
               <RequireAuth minRole="admin">
                 <AdminUsers />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/timeline"
+            element={
+              <RequireAuth minRole="viewer">
+                <TimelinePage />
               </RequireAuth>
             }
           />

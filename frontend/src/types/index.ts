@@ -671,3 +671,116 @@ export interface PipelineSummaryResponse {
   total_ideas: number;
   total_votes: number;
 }
+
+// Timeline types
+export type ActivityEventType =
+  | 'experiment_created'
+  | 'status_changed'
+  | 'decision_recorded'
+  | 'spend_added'
+  | 'artifact_added'
+  | 'owner_changed'
+  | 'idea_submitted'
+  | 'idea_stage_transition'
+  | 'idea_vote_milestone'
+  | 'metric_updated';
+
+export type ActivityEntityType = 'experiment' | 'idea';
+
+export interface ActivityEvent {
+  id: string;
+  event_type: ActivityEventType;
+  entity_type: ActivityEntityType;
+  entity_id: string;
+  entity_title: string;
+  actor_id: string;
+  actor_name: string;
+  summary: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ActivityListParams {
+  event_type?: ActivityEventType;
+  entity_type?: ActivityEntityType;
+  from?: string;
+  to?: string;
+  page?: number;
+  per_page?: number;
+}
+
+export interface ActivityListResponse {
+  events: ActivityEvent[];
+  total: number;
+  page: number;
+  per_page: number;
+}
+
+export interface LifecycleSegment {
+  status: ExperimentStatus;
+  started_at: string;
+  ended_at?: string;
+  duration_days: number;
+}
+
+export interface LifecycleExperiment {
+  id: string;
+  title: string;
+  owner_name: string;
+  team: string;
+  status: ExperimentStatus;
+  created_at: string;
+  closed_at?: string;
+  duration_days: number;
+  segments: LifecycleSegment[];
+  decision_outcome?: DecisionType;
+}
+
+export interface LifecycleParams {
+  status?: ExperimentStatus;
+  team?: string;
+  sort?: string;
+  order?: 'asc' | 'desc';
+}
+
+export interface LifecycleResponse {
+  experiments: LifecycleExperiment[];
+  total: number;
+}
+
+export interface StageDwell {
+  stage: PipelineStage;
+  entered_at: string;
+  exited_at?: string;
+  dwell_days: number;
+  is_current: boolean;
+}
+
+export interface PipelineIdea {
+  id: string;
+  title: string;
+  submitter_name: string;
+  category_name: string;
+  current_stage: PipelineStage;
+  created_at: string;
+  stages: StageDwell[];
+  is_stalled: boolean;
+  stalled_days?: number;
+}
+
+export interface PipelineAggregate {
+  avg_dwell_days: Record<string, number>;
+  count_per_stage: Record<string, number>;
+  throughput_p4_last_90_days: number;
+}
+
+export interface PipelineParams {
+  category_id?: string;
+  include_archived?: boolean;
+}
+
+export interface PipelineResponse {
+  ideas: PipelineIdea[];
+  aggregates: PipelineAggregate;
+  total: number;
+}

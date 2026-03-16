@@ -47,11 +47,12 @@ type EventEnqueuer interface {
 
 // ExperimentService handles experiment business logic.
 type ExperimentService struct {
-	experiments ExperimentStore
-	hypotheses  HypothesisStore
-	metrics     MetricStore
-	history     *HistoryService
-	notifier    EventEnqueuer
+	experiments    ExperimentStore
+	hypotheses     HypothesisStore
+	metrics        MetricStore
+	history        *HistoryService
+	notifier       EventEnqueuer
+	activityWriter *ActivityWriter
 }
 
 // NewExperimentService creates a new experiment service.
@@ -72,6 +73,11 @@ func NewExperimentService(
 // SetNotifier sets the optional notification event enqueuer.
 func (s *ExperimentService) SetNotifier(n EventEnqueuer) {
 	s.notifier = n
+}
+
+// SetActivityWriter sets the optional activity writer for timeline events.
+func (s *ExperimentService) SetActivityWriter(w *ActivityWriter) {
+	s.activityWriter = w
 }
 
 // CreateExperiment creates a new experiment with its hypothesis and initial metrics.
@@ -111,6 +117,11 @@ func (s *ExperimentService) CreateExperiment(
 		if err := s.metrics.Create(ctx, &initialMetrics[i]); err != nil {
 			return fmt.Errorf("create metric: %w", err)
 		}
+	}
+
+	// Record activity event
+	if s.activityWriter != nil {
+		s.activityWriter.RecordExperimentCreated(ctx, exp)
 	}
 
 	return nil
@@ -174,6 +185,11 @@ func (s *ExperimentService) UpdateStatus(
 			ActorName:       changedBy,
 			Summary:         fmt.Sprintf("Status changed from %s to %s", previousStatus, string(newStatus)),
 		})
+	}
+
+	// Record activity event
+	if s.activityWriter != nil {
+		s.activityWriter.RecordStatusChanged(ctx, exp, previousStatus, string(newStatus), changedBy, changedBy)
 	}
 
 	return s.history.RecordStatusChange(ctx, id, previousStatus, string(newStatus), changedBy)
@@ -312,6 +328,11 @@ func (s *ExperimentService) UpdateOwner(
 			ActorName:       changedBy,
 			Summary:         fmt.Sprintf("Ownership changed from %s to %s", previousOwnerName, newOwnerName),
 		})
+	}
+
+	// Record activity event
+	if s.activityWriter != nil {
+		s.activityWriter.RecordOwnerChanged(ctx, exp.ID, exp.Title, previousOwnerName, newOwnerName, changedBy, changedBy)
 	}
 
 	return s.history.RecordOwnerChange(ctx, id, previousOwnerID, previousOwnerName, newOwnerID, newOwnerName, changedBy)

@@ -123,6 +123,12 @@ func runServer() {
 	businessSvc := service.NewBusinessService(marketStore, gtmStore, roiStore, competitiveStore, riskStore)
 	ideaSvc := service.NewIdeaService(ideaStore, ideaVoteStore, ideaCategoryStore, ideaTransitionStore, ideaCommentStore, experimentSvc)
 
+	// Activity timeline
+	activityEventStore := postgres.NewActivityEventStore(pool)
+	activityWriterStore := postgres.NewActivityWriterStore(pool)
+	activitySvc := service.NewActivityService(activityEventStore, pool)
+	activityWriter := service.NewActivityWriter(activityWriterStore)
+
 	// Notification senders
 	slackSender := service.NewSlackSender(
 		os.Getenv("SLACK_BOT_TOKEN"),
@@ -178,6 +184,10 @@ func runServer() {
 	experimentSvc.SetNotifier(notifWorker)
 	commentSvc.SetNotifier(notifWorker)
 
+	// Wire activity writer into services for timeline event emission
+	experimentSvc.SetActivityWriter(activityWriter)
+	ideaSvc.SetActivityWriter(activityWriter)
+
 	// Digest worker
 	digestWorker := worker.NewDigestWorker(
 		os.Getenv("DIGEST_SCHEDULE"),
@@ -201,6 +211,8 @@ func runServer() {
 	subResourceHandler := handlers.NewSubResourceHandler(
 		metricStore, spendStore, artifactStore, decisionStore, scoringSvc, historySvc,
 	)
+	subResourceHandler.SetActivityWriter(activityWriter)
+	subResourceHandler.SetExperimentStore(experimentStore)
 	portfolioHandler := handlers.NewPortfolioHandler(portfolioSvc)
 	adminHandler := handlers.NewAdminHandler(userSvc, scoringSvc)
 	webhookHandler := handlers.NewWebhookHandler(webhookSvc, githubSecret, jiraSecret)
@@ -209,6 +221,7 @@ func runServer() {
 	mvpHandler := handlers.NewMVPHandler(mvpSvc)
 	businessHandler := handlers.NewBusinessHandler(businessSvc)
 	ideaHandler := handlers.NewIdeaHandler(ideaSvc)
+	timelineHandler := handlers.NewTimelineHandler(activitySvc)
 
 	// Router
 	router := api.NewRouter(api.RouterConfig{
@@ -226,6 +239,7 @@ func runServer() {
 		MVP:           mvpHandler,
 		Business:      businessHandler,
 		Ideas:         ideaHandler,
+		Timeline:      timelineHandler,
 	})
 
 	// Server

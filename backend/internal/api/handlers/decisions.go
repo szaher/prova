@@ -14,12 +14,14 @@ import (
 
 // SubResourceHandler handles metrics, spend, artifacts, decisions, scoring, and history endpoints.
 type SubResourceHandler struct {
-	metrics   service.MetricStore
-	spend     service.SpendStore
-	artifacts service.ArtifactStore
-	decisions service.DecisionStore
-	scoring   *service.ScoringService
-	history   *service.HistoryService
+	metrics        service.MetricStore
+	spend          service.SpendStore
+	artifacts      service.ArtifactStore
+	decisions      service.DecisionStore
+	scoring        *service.ScoringService
+	history        *service.HistoryService
+	experiments    service.ExperimentStore
+	activityWriter *service.ActivityWriter
 }
 
 // NewSubResourceHandler creates a new sub-resource handler.
@@ -39,6 +41,16 @@ func NewSubResourceHandler(
 		scoring:   scoring,
 		history:   history,
 	}
+}
+
+// SetActivityWriter sets the activity writer for timeline events.
+func (h *SubResourceHandler) SetActivityWriter(w *service.ActivityWriter) {
+	h.activityWriter = w
+}
+
+// SetExperimentStore sets the experiment store for lookups.
+func (h *SubResourceHandler) SetExperimentStore(s service.ExperimentStore) {
+	h.experiments = s
 }
 
 // CreateMetric handles POST /api/v1/experiments/:id/metrics.
@@ -140,6 +152,11 @@ func (h *SubResourceHandler) UpdateMetric(w http.ResponseWriter, r *http.Request
 	}
 
 	h.history.RecordMetricUpdate(r.Context(), existing.ExperimentID, existing.Name, nil, existing.CurrentValue, user.SubjectID)
+	if h.activityWriter != nil && h.experiments != nil {
+		if exp, err := h.experiments.GetByID(r.Context(), existing.ExperimentID); err == nil {
+			h.activityWriter.RecordMetricUpdated(r.Context(), exp.ID, exp.Title, existing.Name, user.SubjectID, user.DisplayName)
+		}
+	}
 	writeJSON(w, http.StatusOK, existing)
 }
 
@@ -190,6 +207,11 @@ func (h *SubResourceHandler) CreateSpend(w http.ResponseWriter, r *http.Request)
 	}
 
 	h.history.RecordSpendAdded(r.Context(), expID, req.Amount, req.Currency, user.SubjectID)
+	if h.activityWriter != nil && h.experiments != nil {
+		if exp, err := h.experiments.GetByID(r.Context(), expID); err == nil {
+			h.activityWriter.RecordSpendAdded(r.Context(), exp.ID, exp.Title, req.Amount, req.Currency, user.SubjectID, user.DisplayName)
+		}
+	}
 	writeJSON(w, http.StatusCreated, record)
 }
 
@@ -264,6 +286,11 @@ func (h *SubResourceHandler) CreateArtifact(w http.ResponseWriter, r *http.Reque
 	}
 
 	h.history.RecordArtifactAdded(r.Context(), expID, req.Title, req.URL, user.SubjectID)
+	if h.activityWriter != nil && h.experiments != nil {
+		if exp, err := h.experiments.GetByID(r.Context(), expID); err == nil {
+			h.activityWriter.RecordArtifactAdded(r.Context(), exp.ID, exp.Title, req.Title, user.SubjectID, user.DisplayName)
+		}
+	}
 	writeJSON(w, http.StatusCreated, artifact)
 }
 
@@ -330,6 +357,11 @@ func (h *SubResourceHandler) CreateDecision(w http.ResponseWriter, r *http.Reque
 	}
 
 	h.history.RecordDecision(r.Context(), expID, req.DecisionType, req.Rationale, user.SubjectID)
+	if h.activityWriter != nil && h.experiments != nil {
+		if exp, err := h.experiments.GetByID(r.Context(), expID); err == nil {
+			h.activityWriter.RecordDecisionRecorded(r.Context(), exp.ID, exp.Title, req.DecisionType, user.SubjectID, user.DisplayName)
+		}
+	}
 	writeJSON(w, http.StatusCreated, decision)
 }
 
