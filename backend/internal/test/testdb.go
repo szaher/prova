@@ -17,7 +17,7 @@ func SetupTestDB(t *testing.T) *pgxpool.Pool {
 
 	dbURL := os.Getenv("TEST_DATABASE_URL")
 	if dbURL == "" {
-		dbURL = "postgres://aiexphub:aiexphub@localhost:5432/aiexphub_test?sslmode=disable"
+		dbURL = "postgres://prova:prova@localhost:5432/prova_test?sslmode=disable"
 	}
 
 	ctx := context.Background()

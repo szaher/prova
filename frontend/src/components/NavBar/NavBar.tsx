@@ -61,7 +61,7 @@ export function NavBar({ currentPath }: NavBarProps) {
           }}
           onClick={() => navigate('/portfolio')}
         >
-          AI Experiment Hub
+          Prova
         </div>
 
         <Menu

@@ -4,12 +4,12 @@ kind: Kustomization
 resources:
   - ../../base
 
-namespace: aiexphub-dev
+namespace: prova-dev
 
 patches:
   - target:
       kind: Deployment
-      name: aiexphub
+      name: prova
     patch: |-
       - op: replace
         path: /spec/replicas
@@ -22,7 +22,7 @@ patches:
         value: 64Mi
 
 configMapGenerator:
-  - name: aiexphub-config
+  - name: prova-config
     behavior: merge
     literals:
       - LOG_LEVEL=debug

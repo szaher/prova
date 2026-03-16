@@ -3,11 +3,11 @@
 **Feature Branch**: `004-timeline-views`
 **Created**: 2026-03-15
 **Status**: Draft
-**Input**: User description: "Timeline views for the AI Experiment Hub: 1) Activity timeline — a chronological feed of recent events across the portfolio. 2) Experiment lifecycle timeline — a Gantt-style view showing experiment duration with milestones. 3) Pipeline progression timeline — tracking ideas through P1-P4 stages over time."
+**Input**: User description: "Timeline views for Prova: 1) Activity timeline — a chronological feed of recent events across the portfolio. 2) Experiment lifecycle timeline — a Gantt-style view showing experiment duration with milestones. 3) Pipeline progression timeline — tracking ideas through P1-P4 stages over time."
 
 ## Overview
 
-The AI Experiment Hub currently provides KPI cards, charts, and tabular views to understand the portfolio state at a point in time. Users lack temporal context — they cannot see what happened recently, how long experiments have been running, or how ideas progress through pipeline stages over time.
+Prova currently provides KPI cards, charts, and tabular views to understand the portfolio state at a point in time. Users lack temporal context — they cannot see what happened recently, how long experiments have been running, or how ideas progress through pipeline stages over time.
 
 This feature adds three complementary timeline views that answer:
 - **What just happened?** (Activity Feed)
@@ -151,7 +151,7 @@ As a portfolio manager, I want to see how ideas move through the innovation pipe
 - All required source data already exists in the system: experiment history entries contain status change timestamps, idea stage transitions record from/to stages with timestamps, decisions and spend records have created_at timestamps. A migration script will backfill the activity_events table from these existing records to ensure the timeline is populated on launch.
 - The Activity Feed does not require real-time push updates; polling or refresh-on-navigation is sufficient for MVP.
 - The Gantt and Pipeline views are read-only visualizations — users cannot modify experiments or ideas from within the timeline views.
-- Timeline views respect existing role-based access — all authenticated users can view timelines, but the data shown is the same data available elsewhere in the Hub (no new access restrictions needed).
+- Timeline views respect existing role-based access — all authenticated users can view timelines, but the data shown is the same data available elsewhere in Prova (no new access restrictions needed).
 - The "potentially stalled" threshold of 30 days for pipeline ideas is a reasonable default; making this configurable is out of scope for MVP.
 
 ## Out of Scope

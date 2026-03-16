@@ -12,7 +12,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/oauth2"
 
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
+	"github.com/szaher/prova/backend/internal/domain"
 )
 
 // contextKey is an unexported type for context keys to avoid collisions
@@ -28,7 +28,7 @@ type AuthConfig struct {
 	ClientID      string // OAuth2 client ID
 	ClientSecret  string // OAuth2 client secret
 	SessionSecret string // Secret key for signing JWT sessions
-	CookieName    string // Name of the session cookie (default: "aiexphub_session")
+	CookieName    string // Name of the session cookie (default: "prova_session")
 	RedirectURL   string // OAuth2 redirect URL
 	FrontendURL   string // Frontend URL for redirects after auth
 }
@@ -60,7 +60,7 @@ type Claims struct {
 // NewAuthMiddleware creates a new authentication middleware instance
 func NewAuthMiddleware(ctx context.Context, cfg AuthConfig, userStore UserStore) (*AuthMiddleware, error) {
 	if cfg.CookieName == "" {
-		cfg.CookieName = "aiexphub_session"
+		cfg.CookieName = "prova_session"
 	}
 
 	// Initialize OIDC provider
@@ -275,7 +275,7 @@ func (am *AuthMiddleware) createSessionToken(user *domain.User) (string, error) 
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(7 * 24 * time.Hour)),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
-			Issuer:    "aiexphub",
+			Issuer:    "prova",
 		},
 	}
 

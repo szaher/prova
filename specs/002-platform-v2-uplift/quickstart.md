@@ -22,7 +22,7 @@ docker-compose up -d db
 
 ```bash
 cd backend
-DATABASE_URL="postgres://aiexphub:aiexphub@localhost:5432/aiexphub?sslmode=disable" go run ./cmd/server migrate
+DATABASE_URL="postgres://prova:prova@localhost:5432/prova?sslmode=disable" go run ./cmd/server migrate
 ```
 
 ### 3. Start backend (dev mode)
@@ -30,7 +30,7 @@ DATABASE_URL="postgres://aiexphub:aiexphub@localhost:5432/aiexphub?sslmode=disab
 ```bash
 cd backend
 DEV_MODE=true \
-DATABASE_URL="postgres://aiexphub:aiexphub@localhost:5432/aiexphub?sslmode=disable" \
+DATABASE_URL="postgres://prova:prova@localhost:5432/prova?sslmode=disable" \
 CORS_ORIGINS="http://localhost:5173" \
 SLACK_ENABLED=false \
 EMAIL_ENABLED=false \

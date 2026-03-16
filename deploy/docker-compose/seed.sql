@@ -1,6 +1,6 @@
--- AI Experiment Hub - Seed Data
+-- Prova - Seed Data
 -- Creates realistic experiments across all statuses, with supporting data
--- Run: docker-compose exec db psql -U aiexphub -d aiexphub -f /seed/seed.sql
+-- Run: docker-compose exec db psql -U prova -d prova -f /seed/seed.sql
 
 BEGIN;
 

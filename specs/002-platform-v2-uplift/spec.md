@@ -9,7 +9,7 @@
 
 ### User Story 1 - Manage users and roles reliably (Priority: P1)
 
-An administrator can view all users who have accessed the hub, assign or change their roles, and trust that user management operations work without errors. The system persists user records so that ownership assignment, role changes, and audit trails reference real, durable user identities.
+An administrator can view all users who have accessed Prova, assign or change their roles, and trust that user management operations work without errors. The system persists user records so that ownership assignment, role changes, and audit trails reference real, durable user identities.
 
 **Why this priority**: The current system has no persistent user store, meaning the admin user list only shows the current user, role updates crash the application, and owner reassignment cannot reference other users. This is a blocking defect that undermines accountability and admin workflows.
 
@@ -17,7 +17,7 @@ An administrator can view all users who have accessed the hub, assign or change 
 
 **Acceptance Scenarios**:
 
-1. **Given** multiple users have logged into the hub, **When** an admin opens user management, **Then** they see a list of all known users with their current roles and last login times.
+1. **Given** multiple users have logged into Prova, **When** an admin opens user management, **Then** they see a list of all known users with their current roles and last login times.
 2. **Given** an admin wants to change a user's role, **When** they select a new role and confirm, **Then** the role change is saved, takes effect immediately, and appears in the audit log.
 3. **Given** an admin wants to reassign experiment ownership, **When** they open the owner picker, **Then** they can search and select from all known users, not just the current session user.
 4. **Given** a user logs in for the first time via the identity provider, **When** their session is established, **Then** the system creates or updates a persistent user record with their identity, display name, and default role.
@@ -62,7 +62,7 @@ An experiment owner or team member can see a chronological activity feed of all 
 
 ### User Story 4 - Receive proactive notifications via Slack and email (Priority: P2)
 
-Leadership reviewers, experiment owners, and team members receive timely notifications about experiment lifecycle events through their preferred channels (Slack and email). This ensures stakeholders stay informed without needing to check the hub manually.
+Leadership reviewers, experiment owners, and team members receive timely notifications about experiment lifecycle events through their preferred channels (Slack and email). This ensures stakeholders stay informed without needing to check Prova manually.
 
 **Why this priority**: Leadership requested portfolio visibility, but the current system is pull-only. Proactive notifications close the feedback loop, reduce stale experiments, and ensure decisions and status changes reach stakeholders promptly.
 
@@ -101,7 +101,7 @@ An experiment owner can define the minimum viable product (MVP) for their experi
 
 An experiment owner or business analyst can enrich an experiment record with structured business intelligence: market analysis, go-to-market (GTM) strategy, ROI projections, competitive landscape, and risk assessment. These analyses use recognized business frameworks to ensure consistency and comparability across the portfolio.
 
-**Why this priority**: The hub currently captures technical experiment data but lacks business context. Adding structured business analysis transforms experiments from technical proofs-of-concept into investment cases that leadership can evaluate using familiar business lenses.
+**Why this priority**: Prova currently captures technical experiment data but lacks business context. Adding structured business analysis transforms experiments from technical proofs-of-concept into investment cases that leadership can evaluate using familiar business lenses.
 
 **Independent Test**: A user opens an experiment, navigates to the business analysis section, fills in a market analysis using a TAM/SAM/SOM framework, adds a GTM strategy canvas, enters ROI projections with cost-benefit timeline, and saves. A reviewer can compare business viability across experiments using these standardized fields.
 
@@ -139,7 +139,7 @@ An experiment owner or business analyst can enrich an experiment record with str
 - **FR-002**: The system MUST allow administrators to view all registered users with their current roles and last login timestamps.
 - **FR-003**: The system MUST allow administrators to change any user's role (admin, editor, viewer) with the change taking effect immediately and being recorded in the audit log.
 - **FR-004**: The system MUST allow administrators to search users by name or email when assigning experiment ownership.
-- **FR-005**: The system MUST handle the case where a user exists in the hub but has been deactivated in the identity provider by marking them as inactive rather than deleting their records.
+- **FR-005**: The system MUST handle the case where a user exists in Prova but has been deactivated in the identity provider by marking them as inactive rather than deleting their records.
 
 **UI Modernization**
 

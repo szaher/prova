@@ -1,4 +1,4 @@
-# Implementation Plan: AI Experiment Hub MVP
+# Implementation Plan: Prova MVP
 
 **Branch**: `001-experiment-hub-mvp` | **Date**: 2026-03-13 | **Spec**: [spec.md](./spec.md)
 **Input**: Feature specification from `/specs/001-experiment-hub-mvp/spec.md`

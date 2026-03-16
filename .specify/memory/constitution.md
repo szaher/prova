@@ -21,13 +21,13 @@
   ===========================================================================
 -->
 
-# AI Experiment Hub Constitution
+# Prova Constitution
 
 ## Core Principles
 
 ### I. Registry-First Portfolio
 
-Every AI experiment MUST be registered in the Hub before material
+Every AI experiment MUST be registered in Prova before material
 implementation work begins. A valid registration MUST include, at
 minimum: title, problem statement, team, owner, current status,
 hypothesis, baseline metric, target metric, and intended review date.
@@ -90,7 +90,7 @@ be periodic, not burdensome, and stale-record reminders MUST be
 automated where possible.
 
 **Rationale**: Adoption risk is higher than implementation risk. If
-the Hub becomes administrative overhead, teams will bypass it and
+Prova becomes administrative overhead, teams will bypass it and
 the portfolio will decay.
 
 ### V. GitOps-Compatible, Secure-by-Default Delivery
@@ -114,7 +114,7 @@ audit, and difficult to misuse.
 
 ## Operating Model
 
-The AI Experiment Hub is an internal experiment control plane for AI
+Prova is an internal experiment control plane for AI
 initiatives. Its primary job is to make experiments visible,
 comparable, and reviewable in one place.
 
@@ -211,7 +211,7 @@ and dashboard visibility where relevant.
 ## Governance
 
 This constitution is the highest-priority project rule set for the
-AI Experiment Hub. When specifications, implementation shortcuts, or
+Prova. When specifications, implementation shortcuts, or
 stakeholder requests conflict with it, this constitution takes
 precedence unless formally amended.
 

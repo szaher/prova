@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
+	"github.com/szaher/prova/backend/internal/domain"
 )
 
 // ActivityEventStore provides PostgreSQL-backed storage for activity events

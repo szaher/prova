@@ -7,7 +7,7 @@ import (
 	"testing"
 
 	"github.com/google/uuid"
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
+	"github.com/szaher/prova/backend/internal/domain"
 )
 
 func TestCommentStore_Create(t *testing.T) {

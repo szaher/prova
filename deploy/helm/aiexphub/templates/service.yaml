@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "aiexphub.fullname" . }}
+  name: {{ include "prova.fullname" . }}
   labels:
-    {{- include "aiexphub.labels" . | nindent 4 }}
+    {{- include "prova.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   ports:
@@ -12,4 +12,4 @@ spec:
       protocol: TCP
       name: http
   selector:
-    {{- include "aiexphub.selectorLabels" . | nindent 4 }}
+    {{- include "prova.selectorLabels" . | nindent 4 }}

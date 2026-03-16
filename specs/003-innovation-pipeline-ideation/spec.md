@@ -3,11 +3,11 @@
 **Feature Branch**: `003-innovation-pipeline-ideation`
 **Created**: 2026-03-14
 **Status**: Draft
-**Input**: User description: "The AI hub is an innovation system with four pillars: P1 (Ideation), P2 (Hypothesis Validation), P3 (MVP), P4 (Productization). We need to model that and enable users to suggest ideas and vote on ideas and top ranking ideas are selected or senior leadership can suggest an idea to proceed with."
+**Input**: User description: "Prova is an innovation system with four pillars: P1 (Ideation), P2 (Hypothesis Validation), P3 (MVP), P4 (Productization). We need to model that and enable users to suggest ideas and vote on ideas and top ranking ideas are selected or senior leadership can suggest an idea to proceed with."
 
 ## Context
 
-The AI Experiment Hub currently manages experiments from creation through decision (Stop/Continue/Standardize/Productize), but lacks a structured innovation pipeline that models how ideas originate, get validated, and progress through maturity stages. This feature introduces a four-pillar innovation lifecycle and a collaborative ideation system where any user can propose ideas, the organization can vote to surface the best ones, and leadership can champion ideas directly into the pipeline.
+Prova currently manages experiments from creation through decision (Stop/Continue/Standardize/Productize), but lacks a structured innovation pipeline that models how ideas originate, get validated, and progress through maturity stages. This feature introduces a four-pillar innovation lifecycle and a collaborative ideation system where any user can propose ideas, the organization can vote to surface the best ones, and leadership can champion ideas directly into the pipeline.
 
 ## User Scenarios & Testing
 

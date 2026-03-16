@@ -5,7 +5,7 @@
 
 ## Summary
 
-Uplift the AI Experiment Hub from its MVP state to a production-quality platform. This includes: fixing the broken user management system with a persistent user store, modernizing the frontend with a component library (Ant Design), adding experiment comments and a unified activity feed, implementing outbound Slack and email notifications with async delivery, adding experiment MVP scope definitions, and introducing structured business intelligence frameworks (TAM/SAM/SOM, GTM canvas, ROI projections, competitive analysis, risk matrix). Also includes README documentation and backend test coverage for core business logic.
+Uplift Prova from its MVP state to a production-quality platform. This includes: fixing the broken user management system with a persistent user store, modernizing the frontend with a component library (Ant Design), adding experiment comments and a unified activity feed, implementing outbound Slack and email notifications with async delivery, adding experiment MVP scope definitions, and introducing structured business intelligence frameworks (TAM/SAM/SOM, GTM canvas, ROI projections, competitive analysis, risk matrix). Also includes README documentation and backend test coverage for core business logic.
 
 ## Technical Context
 

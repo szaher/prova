@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
+	"github.com/szaher/prova/backend/internal/domain"
 )
 
 // NotificationStore defines the persistence interface for notifications
@@ -177,7 +177,7 @@ func (s *NotificationService) sendEmail(ctx context.Context, recipientID string,
 		return fmt.Errorf("user has no email address")
 	}
 
-	subject := fmt.Sprintf("AI Experiment Hub: %s", event.EventType)
+	subject := fmt.Sprintf("Prova: %s", event.EventType)
 	htmlBody := fmt.Sprintf(`
 		<h2>%s</h2>
 		<p><strong>Experiment:</strong> %s</p>

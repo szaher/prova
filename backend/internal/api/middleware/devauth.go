@@ -6,7 +6,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
+	"github.com/szaher/prova/backend/internal/domain"
 )
 
 func contextWithUser(ctx context.Context, user *domain.User) context.Context {

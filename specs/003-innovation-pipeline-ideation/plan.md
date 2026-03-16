@@ -5,7 +5,7 @@
 
 ## Summary
 
-Add a four-pillar innovation pipeline (P1 Ideation → P2 Hypothesis Validation → P3 MVP → P4 Productization) and a collaborative ideation system to the AI Experiment Hub. Users can submit ideas, vote to surface the best ones, and editors/admins can advance ideas through pipeline stages. When ideas reach P2, they automatically become experiments in the existing system. Leadership can fast-track strategic ideas directly to any stage. The feature extends the existing Go backend + React frontend + PostgreSQL architecture with new domain entities, API endpoints, and frontend pages.
+Add a four-pillar innovation pipeline (P1 Ideation → P2 Hypothesis Validation → P3 MVP → P4 Productization) and a collaborative ideation system to Prova. Users can submit ideas, vote to surface the best ones, and editors/admins can advance ideas through pipeline stages. When ideas reach P2, they automatically become experiments in the existing system. Leadership can fast-track strategic ideas directly to any stage. The feature extends the existing Go backend + React frontend + PostgreSQL architecture with new domain entities, API endpoints, and frontend pages.
 
 ## Technical Context
 

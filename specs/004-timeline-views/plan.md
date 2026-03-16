@@ -5,7 +5,7 @@
 
 ## Summary
 
-Add three temporal visualization views to the AI Experiment Hub: (1) an Activity Feed showing a chronological stream of portfolio events from a dedicated `activity_events` table, (2) an Experiment Lifecycle Timeline rendering Gantt-style bars from experiment history data, and (3) a Pipeline Progression Timeline showing idea stage dwell times. All views are read-only, use existing auth, and require no new external dependencies. A migration backfills historical events into the new `activity_events` table.
+Add three temporal visualization views to Prova: (1) an Activity Feed showing a chronological stream of portfolio events from a dedicated `activity_events` table, (2) an Experiment Lifecycle Timeline rendering Gantt-style bars from experiment history data, and (3) a Pipeline Progression Timeline showing idea stage dwell times. All views are read-only, use existing auth, and require no new external dependencies. A migration backfills historical events into the new `activity_events` table.
 
 ## Technical Context
 

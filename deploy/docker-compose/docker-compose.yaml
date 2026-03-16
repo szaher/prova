@@ -3,9 +3,9 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: aiexphub
+      POSTGRES_USER: prova
       POSTGRES_PASSWORD: localdev
-      POSTGRES_DB: aiexphub
+      POSTGRES_DB: prova
     ports:
       - "5433:5432"
     volumes:
@@ -13,7 +13,7 @@ services:
       - ./init-db.sh:/docker-entrypoint-initdb.d/init-db.sh:ro
       - ./seed.sql:/seed/seed.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U aiexphub -d aiexphub"]
+      test: ["CMD-SHELL", "pg_isready -U prova -d prova"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -29,7 +29,7 @@ services:
     ports:
       - "8081:8080"
     environment:
-      DATABASE_URL: "postgres://aiexphub:localdev@db:5432/aiexphub?sslmode=disable"
+      DATABASE_URL: "postgres://prova:localdev@db:5432/prova?sslmode=disable"
       DEV_MODE: "true"
       MIGRATIONS_PATH: "file:///app/migrations"
       STATIC_DIR: "/app/static"

@@ -1,4 +1,4 @@
-# Tasks: AI Experiment Hub MVP
+# Tasks: Prova MVP
 
 **Input**: Design documents from `/specs/001-experiment-hub-mvp/`
 **Prerequisites**: plan.md (required), spec.md (required), research.md, data-model.md, contracts/

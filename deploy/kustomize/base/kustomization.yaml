@@ -7,5 +7,5 @@ resources:
   - configmap.yaml
 
 commonLabels:
-  app.kubernetes.io/name: aiexphub
-  app.kubernetes.io/part-of: ai-experiment-hub
+  app.kubernetes.io/name: prova
+  app.kubernetes.io/part-of: prova

@@ -1,10 +1,10 @@
-# AI Experiment Hub
+# Prova
 
 Internal experiment control plane for AI initiatives. Makes AI experiments visible, comparable, and reviewable in one centralized portfolio.
 
 ## Overview
 
-AI Experiment Hub provides a structured framework for managing AI experiments across the organization. It implements a registry-first approach where experiments are tracked from hypothesis through deployment decision, with evidence-based reviews and clear ownership.
+Prova provides a structured framework for managing AI experiments across the organization. It implements a registry-first approach where experiments are tracked from hypothesis through deployment decision, with evidence-based reviews and clear ownership.
 
 **Core Capabilities:**
 - Track experiments with hypotheses, metrics, and outcomes
@@ -46,7 +46,7 @@ Three role-based access levels:
 ## Project Structure
 
 ```
-aiexphub/
+prova/
 ├── backend/
 │   ├── cmd/
 │   │   └── server/              # Server entrypoint and CLI commands
@@ -86,7 +86,7 @@ docker-compose up -d db
 
 ```bash
 cd backend
-DATABASE_URL="postgres://aiexphub:aiexphub@localhost:5432/aiexphub?sslmode=disable" go run ./cmd/server migrate
+DATABASE_URL="postgres://prova:prova@localhost:5432/prova?sslmode=disable" go run ./cmd/server migrate
 ```
 
 ### 3. Start Backend (Development Mode)
@@ -94,7 +94,7 @@ DATABASE_URL="postgres://aiexphub:aiexphub@localhost:5432/aiexphub?sslmode=disab
 ```bash
 cd backend
 DEV_MODE=true \
-DATABASE_URL="postgres://aiexphub:aiexphub@localhost:5432/aiexphub?sslmode=disable" \
+DATABASE_URL="postgres://prova:prova@localhost:5432/prova?sslmode=disable" \
 CORS_ORIGINS="http://localhost:5173" \
 go run ./cmd/server
 ```

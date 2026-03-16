@@ -284,7 +284,7 @@ export function ReviewSummaryPage() {
         {/* Footer */}
         <Divider />
         <Space direction="vertical" size={0}>
-          <Text type="secondary">AI Experiment Hub - Portfolio Review</Text>
+          <Text type="secondary">Prova - Portfolio Review</Text>
           <Text type="secondary">Generated on {new Date().toLocaleDateString()}</Text>
         </Space>
       </div>

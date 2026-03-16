@@ -1,9 +1,9 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: aiexphub
+  name: prova
   labels:
-    app: aiexphub
+    app: prova
 spec:
   type: ClusterIP
   ports:
@@ -11,4 +11,4 @@ spec:
       targetPort: 8080
       protocol: TCP
   selector:
-    app: aiexphub
+    app: prova

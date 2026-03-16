@@ -9,8 +9,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	chiMiddleware "github.com/go-chi/chi/v5/middleware"
-	"github.com/szaher/designs/aiexphub/backend/internal/api/handlers"
-	"github.com/szaher/designs/aiexphub/backend/internal/api/middleware"
+	"github.com/szaher/prova/backend/internal/api/handlers"
+	"github.com/szaher/prova/backend/internal/api/middleware"
 )
 
 // AuthProvider is implemented by both AuthMiddleware and DevAuthMiddleware.

@@ -7,10 +7,10 @@
 
 **Decision**: Ant Design 5.x
 
-**Rationale**: Ant Design provides a comprehensive, enterprise-grade React component library with built-in form controls, data tables, charts, layout primitives, and a powerful theming system via CSS-in-JS tokens. It is well-suited for internal tools and admin dashboards, which matches the hub's use case. Version 5.x uses a token-based theme system that supports full customization without CSS overrides.
+**Rationale**: Ant Design provides a comprehensive, enterprise-grade React component library with built-in form controls, data tables, charts, layout primitives, and a powerful theming system via CSS-in-JS tokens. It is well-suited for internal tools and admin dashboards, which matches Prova's use case. Version 5.x uses a token-based theme system that supports full customization without CSS overrides.
 
 **Alternatives Considered**:
-- **shadcn/ui + Tailwind**: Highly customizable and lightweight, but requires building more components from scratch. Better for consumer-facing products where unique branding matters. The hub is an internal tool where speed of delivery matters more than visual uniqueness.
+- **shadcn/ui + Tailwind**: Highly customizable and lightweight, but requires building more components from scratch. Better for consumer-facing products where unique branding matters. Prova is an internal tool where speed of delivery matters more than visual uniqueness.
 - **Chakra UI**: Good component coverage but smaller ecosystem than Ant Design. Theming is strong but the table component is basic compared to Ant Design's `Table` with built-in sorting, filtering, and pagination.
 - **Mantine**: Modern and well-designed but smaller community. Good alternative if Ant Design's bundle size becomes a concern.
 - **Material UI (MUI)**: Comprehensive but heavily opinionated toward Material Design. Less natural fit for enterprise/internal tools.
@@ -57,9 +57,9 @@
 - **Go `gomail` library**: Adds a dependency for minor convenience. Standard library is sufficient.
 
 **Email Types**:
-1. **Event notifications**: Sent per-event (status change, decision, comment). Subject: "[AI Hub] {experiment_title}: {event_type}". Body: HTML template with event details and link.
-2. **Weekly digest**: Sent on configured schedule (default: Monday 9am UTC). Subject: "[AI Hub] Weekly Experiment Portfolio Digest". Body: HTML summary with KPIs, recent decisions, stale warnings, new comments.
-3. **Stale experiment reminders**: Triggered by staleness check (cron or on-demand). Subject: "[AI Hub] Experiment needs attention: {title}".
+1. **Event notifications**: Sent per-event (status change, decision, comment). Subject: "[Prova] {experiment_title}: {event_type}". Body: HTML template with event details and link.
+2. **Weekly digest**: Sent on configured schedule (default: Monday 9am UTC). Subject: "[Prova] Weekly Experiment Portfolio Digest". Body: HTML summary with KPIs, recent decisions, stale warnings, new comments.
+3. **Stale experiment reminders**: Triggered by staleness check (cron or on-demand). Subject: "[Prova] Experiment needs attention: {title}".
 
 **Configuration**: SMTP host, port, username, password (env vars / K8s secrets), from address, reply-to address.
 
@@ -67,7 +67,7 @@
 
 **Decision**: In-process goroutine worker with buffered Go channel as queue.
 
-**Rationale**: The hub is a low-to-medium traffic internal application (estimated <100 notifications/day). An in-process worker with a buffered channel is the simplest reliable approach. No external message broker (Redis, RabbitMQ, NATS) needed for this scale.
+**Rationale**: Prova is a low-to-medium traffic internal application (estimated <100 notifications/day). An in-process worker with a buffered channel is the simplest reliable approach. No external message broker (Redis, RabbitMQ, NATS) needed for this scale.
 
 **Alternatives Considered**:
 - **External message queue (Redis/NATS)**: Over-engineered for the expected volume. Adds operational complexity (another service to deploy and monitor). Can be added later if scale demands it.

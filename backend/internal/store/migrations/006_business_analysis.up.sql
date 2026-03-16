@@ -1,4 +1,4 @@
--- Business Analysis Tables for AI Experiment Hub
+-- Business Analysis Tables for Prova
 -- Phase 8 (US6) - Market, GTM, ROI, Competitive, and Risk Analysis
 
 -- Add new history entry type for business analysis updates

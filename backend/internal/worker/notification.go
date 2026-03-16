@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
-	"github.com/szaher/designs/aiexphub/backend/internal/service"
+	"github.com/szaher/prova/backend/internal/domain"
+	"github.com/szaher/prova/backend/internal/service"
 )
 
 // NotificationWorker processes notification events asynchronously

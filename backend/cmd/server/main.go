@@ -16,12 +16,12 @@ import (
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/szaher/designs/aiexphub/backend/internal/api"
-	"github.com/szaher/designs/aiexphub/backend/internal/api/handlers"
-	"github.com/szaher/designs/aiexphub/backend/internal/api/middleware"
-	"github.com/szaher/designs/aiexphub/backend/internal/service"
-	"github.com/szaher/designs/aiexphub/backend/internal/store/postgres"
-	"github.com/szaher/designs/aiexphub/backend/internal/worker"
+	"github.com/szaher/prova/backend/internal/api"
+	"github.com/szaher/prova/backend/internal/api/handlers"
+	"github.com/szaher/prova/backend/internal/api/middleware"
+	"github.com/szaher/prova/backend/internal/service"
+	"github.com/szaher/prova/backend/internal/store/postgres"
+	"github.com/szaher/prova/backend/internal/worker"
 )
 
 func main() {

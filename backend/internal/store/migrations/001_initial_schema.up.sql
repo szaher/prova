@@ -1,4 +1,4 @@
--- AI Experiment Hub - Initial Schema
+-- Prova - Initial Schema
 -- Requires PostgreSQL 16+ with pg_trgm extension
 
 CREATE EXTENSION IF NOT EXISTS "pg_trgm";

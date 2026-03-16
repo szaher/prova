@@ -1,14 +1,14 @@
 {{/*
 Expand the name of the chart.
 */}}
-{{- define "aiexphub.name" -}}
+{{- define "prova.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Create a default fully qualified app name.
 */}}
-{{- define "aiexphub.fullname" -}}
+{{- define "prova.fullname" -}}
 {{- if .Values.fullnameOverride }}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" }}
 {{- else }}
@@ -24,37 +24,37 @@ Create a default fully qualified app name.
 {{/*
 Create chart name and version as used by the chart label.
 */}}
-{{- define "aiexphub.chart" -}}
+{{- define "prova.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
 {{- end }}
 
 {{/*
 Common labels
 */}}
-{{- define "aiexphub.labels" -}}
-helm.sh/chart: {{ include "aiexphub.chart" . }}
-{{ include "aiexphub.selectorLabels" . }}
+{{- define "prova.labels" -}}
+helm.sh/chart: {{ include "prova.chart" . }}
+{{ include "prova.selectorLabels" . }}
 {{- if .Chart.AppVersion }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 {{- end }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
-app.kubernetes.io/part-of: ai-experiment-hub
+app.kubernetes.io/part-of: prova
 {{- end }}
 
 {{/*
 Selector labels
 */}}
-{{- define "aiexphub.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "aiexphub.name" . }}
+{{- define "prova.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "prova.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
 Create the name of the service account to use
 */}}
-{{- define "aiexphub.serviceAccountName" -}}
+{{- define "prova.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create }}
-{{- default (include "aiexphub.fullname" .) .Values.serviceAccount.name }}
+{{- default (include "prova.fullname" .) .Values.serviceAccount.name }}
 {{- else }}
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
@@ -63,10 +63,10 @@ Create the name of the service account to use
 {{/*
 Secret name to use
 */}}
-{{- define "aiexphub.secretName" -}}
+{{- define "prova.secretName" -}}
 {{- if .Values.existingSecret }}
 {{- .Values.existingSecret }}
 {{- else }}
-{{- include "aiexphub.fullname" . }}
+{{- include "prova.fullname" . }}
 {{- end }}
 {{- end }}

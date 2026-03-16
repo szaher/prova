@@ -1,4 +1,4 @@
-module github.com/szaher/designs/aiexphub/backend
+module github.com/szaher/prova/backend
 
 go 1.25.0
 

@@ -11,8 +11,8 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
-	wh "github.com/szaher/designs/aiexphub/backend/internal/webhook"
+	"github.com/szaher/prova/backend/internal/domain"
+	wh "github.com/szaher/prova/backend/internal/webhook"
 )
 
 // WebhookMappingStore defines the persistence interface for webhook mappings.

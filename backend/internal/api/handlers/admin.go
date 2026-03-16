@@ -5,9 +5,9 @@ import (
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/szaher/designs/aiexphub/backend/internal/api/middleware"
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
-	"github.com/szaher/designs/aiexphub/backend/internal/service"
+	"github.com/szaher/prova/backend/internal/api/middleware"
+	"github.com/szaher/prova/backend/internal/domain"
+	"github.com/szaher/prova/backend/internal/service"
 )
 
 // AdminHandler handles admin API endpoints.

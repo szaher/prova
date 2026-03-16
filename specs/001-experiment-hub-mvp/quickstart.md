@@ -1,4 +1,4 @@
-# Quickstart: AI Experiment Hub MVP
+# Quickstart: Prova MVP
 
 ## Prerequisites
 
@@ -13,15 +13,15 @@
 
 ```bash
 # Start PostgreSQL (example with podman)
-podman run -d --name aiexphub-db \
-  -e POSTGRES_USER=aiexphub \
+podman run -d --name prova-db \
+  -e POSTGRES_USER=prova \
   -e POSTGRES_PASSWORD=localdev \
-  -e POSTGRES_DB=aiexphub \
+  -e POSTGRES_DB=prova \
   -p 5432:5432 \
   postgres:16
 
 # Enable pg_trgm extension (for duplicate detection)
-psql -h localhost -U aiexphub -d aiexphub -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
+psql -h localhost -U prova -d prova -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
 ```
 
 ### 2. Backend
@@ -33,9 +33,9 @@ cd backend
 go mod download
 
 # Set environment variables
-export DATABASE_URL="postgres://aiexphub:localdev@localhost:5432/aiexphub?sslmode=disable"
+export DATABASE_URL="postgres://prova:localdev@localhost:5432/prova?sslmode=disable"
 export OIDC_ISSUER_URL="https://your-idp.example.com"
-export OIDC_CLIENT_ID="aiexphub-local"
+export OIDC_CLIENT_ID="prova-local"
 export OIDC_CLIENT_SECRET="your-client-secret"
 export SESSION_SECRET="local-dev-secret-min-32-chars-long"
 export GITHUB_WEBHOOK_SECRET="github-webhook-secret"
@@ -119,51 +119,51 @@ docker compose down -v     # stop containers, remove data
 
 ```bash
 # Build multi-stage container (backend + frontend static assets)
-podman build -f deploy/Containerfile -t aiexphub:dev .
+podman build -f deploy/Containerfile -t prova:dev .
 
 # Run container locally
-podman run -d --name aiexphub \
-  -e DATABASE_URL="postgres://aiexphub:localdev@host.containers.internal:5432/aiexphub?sslmode=disable" \
+podman run -d --name prova \
+  -e DATABASE_URL="postgres://prova:localdev@host.containers.internal:5432/prova?sslmode=disable" \
   -e OIDC_ISSUER_URL="https://your-idp.example.com" \
-  -e OIDC_CLIENT_ID="aiexphub-local" \
+  -e OIDC_CLIENT_ID="prova-local" \
   -e OIDC_CLIENT_SECRET="your-client-secret" \
   -e SESSION_SECRET="local-dev-secret-min-32-chars-long" \
   -p 8080:8080 \
-  aiexphub:dev
+  prova:dev
 ```
 
 ## Helm Chart Deployment
 
 ```bash
 # Install with required secrets
-helm install aiexphub deploy/helm/aiexphub \
-  --namespace aiexphub --create-namespace \
-  --set secrets.databaseUrl="postgres://user:pass@db-host:5432/aiexphub?sslmode=require" \
+helm install prova deploy/helm/prova \
+  --namespace prova --create-namespace \
+  --set secrets.databaseUrl="postgres://user:pass@db-host:5432/prova?sslmode=require" \
   --set secrets.oidcIssuerUrl="https://your-idp.example.com" \
-  --set secrets.oidcClientId="aiexphub" \
+  --set secrets.oidcClientId="prova" \
   --set secrets.oidcClientSecret="your-secret" \
   --set secrets.sessionSecret="production-secret-min-32-chars-long"
 
 # Or use an existing Kubernetes secret
-helm install aiexphub deploy/helm/aiexphub \
-  --namespace aiexphub --create-namespace \
-  --set existingSecret="my-aiexphub-secret"
+helm install prova deploy/helm/prova \
+  --namespace prova --create-namespace \
+  --set existingSecret="my-prova-secret"
 
 # With ingress enabled
-helm install aiexphub deploy/helm/aiexphub \
-  --namespace aiexphub --create-namespace \
+helm install prova deploy/helm/prova \
+  --namespace prova --create-namespace \
   --set ingress.enabled=true \
   --set ingress.className=nginx \
-  --set ingress.hosts[0].host=aiexphub.example.com \
+  --set ingress.hosts[0].host=prova.example.com \
   --set ingress.hosts[0].paths[0].path=/ \
   --set ingress.hosts[0].paths[0].pathType=Prefix \
   -f my-values.yaml
 
 # Upgrade
-helm upgrade aiexphub deploy/helm/aiexphub --namespace aiexphub -f my-values.yaml
+helm upgrade prova deploy/helm/prova --namespace prova -f my-values.yaml
 
 # Uninstall
-helm uninstall aiexphub --namespace aiexphub
+helm uninstall prova --namespace prova
 ```
 
 ## OpenShift Deployment

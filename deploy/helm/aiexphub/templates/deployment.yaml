@@ -1,16 +1,16 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "aiexphub.fullname" . }}
+  name: {{ include "prova.fullname" . }}
   labels:
-    {{- include "aiexphub.labels" . | nindent 4 }}
+    {{- include "prova.labels" . | nindent 4 }}
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
   selector:
     matchLabels:
-      {{- include "aiexphub.selectorLabels" . | nindent 6 }}
+      {{- include "prova.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
@@ -20,13 +20,13 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       labels:
-        {{- include "aiexphub.selectorLabels" . | nindent 8 }}
+        {{- include "prova.selectorLabels" . | nindent 8 }}
     spec:
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "aiexphub.serviceAccountName" . }}
+      serviceAccountName: {{ include "prova.serviceAccountName" . }}
       {{- with .Values.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
@@ -45,9 +45,9 @@ spec:
               protocol: TCP
           envFrom:
             - configMapRef:
-                name: {{ include "aiexphub.fullname" . }}
+                name: {{ include "prova.fullname" . }}
             - secretRef:
-                name: {{ include "aiexphub.secretName" . }}
+                name: {{ include "prova.secretName" . }}
           {{- with .Values.livenessProbe }}
           livenessProbe:
             {{- toYaml . | nindent 12 }}

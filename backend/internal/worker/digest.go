@@ -7,8 +7,8 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/robfig/cron/v3"
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
-	"github.com/szaher/designs/aiexphub/backend/internal/service"
+	"github.com/szaher/prova/backend/internal/domain"
+	"github.com/szaher/prova/backend/internal/service"
 )
 
 // DigestWorker sends periodic digest notifications
@@ -119,7 +119,7 @@ func (w *DigestWorker) sendUserDigest(ctx context.Context, userID string, experi
 		ExperimentTitle: "Daily Digest",
 		EventType:       "digest",
 		ActorID:         "system",
-		ActorName:       "AI Experiment Hub",
+		ActorName:       "Prova",
 		Summary:         summary,
 		Link:            "/experiments",
 	}

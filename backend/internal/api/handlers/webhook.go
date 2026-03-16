@@ -7,9 +7,9 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
-	"github.com/szaher/designs/aiexphub/backend/internal/api/middleware"
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
-	"github.com/szaher/designs/aiexphub/backend/internal/service"
+	"github.com/szaher/prova/backend/internal/api/middleware"
+	"github.com/szaher/prova/backend/internal/domain"
+	"github.com/szaher/prova/backend/internal/service"
 )
 
 // WebhookHandler handles webhook API endpoints.

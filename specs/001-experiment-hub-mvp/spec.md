@@ -1,9 +1,9 @@
-# Feature Specification: AI Experiment Hub MVP
+# Feature Specification: Prova MVP
 
 **Feature Branch**: `001-experiment-hub-mvp`
 **Created**: 2026-03-13
 **Status**: Draft
-**Input**: User description: "Build an MVP for an AI Experiment Hub that captures ideas, assigns owners, tracks cost and outcomes, and makes experiments comparable across the organization."
+**Input**: User description: "Build an MVP for an Prova that captures ideas, assigns owners, tracks cost and outcomes, and makes experiments comparable across the organization."
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -27,7 +27,7 @@ A team lead or experiment sponsor can register a new AI experiment in a shared h
 
 A leadership reviewer or portfolio manager can view all AI experiments in one place and compare them by status, owner, score, spend, and evidence completeness.
 
-**Why this priority**: The main value of the hub is making experiments comparable so leadership can review the portfolio quickly and make consistent decisions.
+**Why this priority**: The main value of Prova is making experiments comparable so leadership can review the portfolio quickly and make consistent decisions.
 
 **Independent Test**: A reviewer can open the portfolio view and identify all experiments, filter them, and understand which are active, incomplete, duplicated, or ready for review.
 
@@ -153,11 +153,11 @@ A portfolio manager can assign or reassign ownership so every experiment has one
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of newly initiated AI experiments are logged in the hub before they are presented as active work.
+- **SC-001**: 100% of newly initiated AI experiments are logged in Prova before they are presented as active work.
 - **SC-002**: Leadership can review the current AI experiment portfolio in a single page without consulting multiple systems.
 - **SC-003**: Fewer than 10% of logged experiments are later identified as avoidable duplicates.
 - **SC-004**: At least 3 experiments have complete baselines, outcome evidence, and formal decisions recorded within the first 60 days of MVP use.
 - **SC-005**: At least 90% of active experiments have a named owner, hypothesis, and baseline metric recorded at the time of review.
 - **SC-006**: Reviewers can identify incomplete or stale experiments in under 2 minutes from the portfolio view.
-- **SC-007**: At least 80% of portfolio review decisions are recorded directly in the hub rather than in external documents or meetings only.
+- **SC-007**: At least 80% of portfolio review decisions are recorded directly in Prova rather than in external documents or meetings only.
 - **SC-008**: The monthly review output can be generated without manual consolidation from multiple sources.

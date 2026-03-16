@@ -1,4 +1,4 @@
-# Data Model: AI Experiment Hub MVP
+# Data Model: Prova MVP
 
 **Date**: 2026-03-13
 **Feature**: 001-experiment-hub-mvp

@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/szaher/designs/aiexphub/backend/internal/api/middleware"
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
-	"github.com/szaher/designs/aiexphub/backend/internal/service"
+	"github.com/szaher/prova/backend/internal/api/middleware"
+	"github.com/szaher/prova/backend/internal/domain"
+	"github.com/szaher/prova/backend/internal/service"
 )
 
 // NotificationHandler handles notification-related API endpoints

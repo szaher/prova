@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/szaher/designs/aiexphub/backend/internal/service"
+	"github.com/szaher/prova/backend/internal/service"
 )
 
 // PortfolioHandler handles portfolio API endpoints.
@@ -53,7 +53,7 @@ func (h *PortfolioHandler) ReviewExport(w http.ResponseWriter, r *http.Request) 
 
 func renderReviewHTML(w http.ResponseWriter, summary *service.PortfolioSummary) {
 	w.Write([]byte(`<!DOCTYPE html>
-<html><head><title>AI Experiment Hub - Portfolio Review</title>
+<html><head><title>Prova - Portfolio Review</title>
 <style>
 body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 900px; margin: 0 auto; padding: 20px; }
 h1 { border-bottom: 2px solid #333; padding-bottom: 10px; }

@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/szaher/designs/aiexphub/backend/internal/domain"
+	"github.com/szaher/prova/backend/internal/domain"
 )
 
 // UserStore defines the persistence interface for users.
